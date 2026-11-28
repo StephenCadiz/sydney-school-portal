@@ -1,4 +1,4 @@
-import { supabase } from "./supabase";
+import { supabase } from "./supabase"; import { formatClockTime } from "./timeDisplay";
 import {
   fridayTutorialCambridgeLevels,
   normalizeCambridgeLevel,
@@ -72,8 +72,8 @@ function validateFridayExamPracticePayload(payload: any) {
   const levelName = normalizeLevelName(payload.level_name);
   const activityType = normalizeActivityType(payload.activity_type);
   const sessionDate = String(payload.session_date || "").trim();
-  const startTime = String(payload.start_time || "18:00").trim();
-  const endTime = String(payload.end_time || "19:00").trim();
+  const startTime = formatClockTime(payload.start_time, "18:00");
+  const endTime = formatClockTime(payload.end_time, "19:00");
   const pdfUrl = String(payload.pdf_url || "").trim();
   const audioUrl = String(payload.audio_url || "").trim();
   const keyUrl = String(payload.key_url || "").trim();
