@@ -10,7 +10,7 @@ import {
   isEligibleCambridgeExamLevel,
   isValidExternalUrl,
 } from "../../../../../lib/cambridgeExamBank";
-import { supabaseAdmin } from "../../../../../lib/supabaseAdmin";
+import { supabaseAdmin } from "../../../../../lib/supabaseAdmin"; import { formatClockTime } from "../../../../../lib/timeDisplay";
 
 const UUID_PATTERN =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -107,8 +107,8 @@ async function validatePayload(input: unknown) {
   }
 
   const sessionDate = String(body.session_date || "").trim();
-  const startTime = String(body.start_time || "18:00").trim();
-  const endTime = String(body.end_time || "19:00").trim();
+  const startTime = formatClockTime(body.start_time, "18:00");
+  const endTime = formatClockTime(body.end_time, "19:00");
   const levelName = String(body.level_name || "").trim().toUpperCase();
   const activityType = String(body.activity_type || "").trim();
   const examPart = String(body.exam_part || "").trim();
