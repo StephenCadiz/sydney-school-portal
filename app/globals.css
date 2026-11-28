@@ -15929,7 +15929,6 @@ img {
 
 .admin-students-danger-button {
   background: #b91c1c;
-  
   border-color: #b91c1c;
   color: #ffffff;
 }
@@ -31799,6 +31798,26 @@ html[data-pwa-viewport-locked] body {
     radial-gradient(circle at 92% 12%, rgba(75,166,215,.16), transparent 25%),
     linear-gradient(135deg, #f8fcff 0%, #eaf5fb 100%);
 }
+/* Slides 02 and 06 are designed to be read across a room. Keep their key copy
+   at the same visual scale as the large Friday Exam Practice slide. */
+.display-slide--1 .display-content-slide h2 { max-width: 1500px; font-size: clamp(4rem, 7.2vw, 8.2rem); }
+.display-slide--1 .display-two-column { max-width: 1500px; gap: clamp(30px, 5vw, 90px); }
+.display-slide--1 .display-content-slide .display-lead { max-width: 1200px; font-size: clamp(1.7rem, 2.65vw, 2.8rem); line-height: 1.3; }
+.display-slide--1 .display-content-slide p:not(.display-lead) { max-width: 1200px; font-size: clamp(1.35rem, 1.95vw, 2.1rem); line-height: 1.35; }
+.display-slide--1 .display-feature-stack { gap: clamp(14px, 1.8vh, 24px); }
+.display-slide--1 .display-feature-stack > div { padding: clamp(18px, 2vw, 30px) clamp(20px, 2.2vw, 34px); }
+.display-slide--1 .display-feature-stack strong { font-size: clamp(1.65rem, 2.2vw, 2.35rem); }
+.display-slide--1 .display-feature-stack span { font-size: clamp(1.2rem, 1.55vw, 1.65rem); line-height: 1.3; }
+.display-slide--5 .display-content-slide h2 { max-width: 1500px; font-size: clamp(4rem, 7.8vw, 8.8rem); }
+.display-slide--5 .display-friday-live-card { width: min(100%, 1500px); max-width: 1500px; gap: clamp(24px, 3vw, 40px); padding: clamp(30px, 4vw, 60px); border-radius: 30px; }
+.display-slide--5 .display-friday-date { gap: 24px; padding-bottom: clamp(18px, 2vw, 28px); }
+.display-slide--5 .display-friday-date span { font-size: clamp(2rem, 3vw, 3.2rem); }
+.display-slide--5 .display-friday-date strong { font-size: clamp(2.5rem, 4.2vw, 4.8rem); }
+.display-slide--5 .display-friday-items { gap: clamp(16px, 2vw, 30px); }
+.display-slide--5 .display-friday-item { gap: 12px; padding: clamp(24px, 3vw, 42px); border-radius: 20px; }
+.display-slide--5 .display-friday-item strong { font-size: clamp(2.2rem, 3.6vw, 4.4rem); line-height: 1.08; }
+.display-slide--5 .display-friday-item span { font-size: clamp(2rem, 2.8vw, 3.1rem); }
+.display-slide--5 .display-friday-live-card small { font-size: clamp(1.2rem, 1.45vw, 1.55rem); }
 .display-slide--3 .display-content-slide,
 .display-slide--8 .display-content-slide {
   background:
@@ -31859,54 +31878,3 @@ html[data-pwa-viewport-locked] body {
   .display-presentation-controls { gap: 10px; }
   .display-progress-dots { gap: 4px; }
 }
-
-
-
-/* Distance-readable typography for presentation slides 02 and 06. */
-.display-slide--1 .display-content-slide h2 { max-width: 1500px; font-size: clamp(4rem, 7.2vw, 8.2rem); }
-.display-slide--1 .display-two-column { max-width: 1500px; gap: clamp(30px, 5vw, 90px); }
-.display-slide--1 .display-content-slide .display-lead { max-width: 1200px; font-size: clamp(1.7rem, 2.65vw, 2.8rem); line-height: 1.3; }
-.display-slide--1 .display-content-slide p:not(.display-lead) { max-width: 1200px; font-size: clamp(1.35rem, 1.95vw, 2.1rem); line-height: 1.35; }
-.display-slide--1 .display-feature-stack { gap: clamp(14px, 1.8vh, 24px); }
-.display-slide--1 .display-feature-stack > div { padding: clamp(18px, 2vw, 30px) clamp(20px, 2.2vw, 34px); }
-.display-slide--1 .display-feature-stack strong { font-size: clamp(1.65rem, 2.2vw, 2.35rem); }
-.display-slide--1 .display-feature-stack span { font-size: clamp(1.2rem, 1.55vw, 1.65rem); line-height: 1.3; }
-.display-slide--5 .display-content-slide h2 { max-width: 1500px; font-size: clamp(4rem, 7.8vw, 8.8rem); }
-.display-slide--5 .display-friday-live-card { width: min(100%, 1500px); max-width: 1500px; gap: clamp(24px, 3vw, 40px); padding: clamp(30px, 4vw, 60px); border-radius: 30px; }
-.display-slide--5 .display-friday-date { gap: 24px; padding-bottom: clamp(18px, 2vw, 28px); }
-.display-slide--5 .display-friday-date span { font-size: clamp(2rem, 3vw, 3.2rem); }
-.display-slide--5 .display-friday-date strong { font-size: clamp(2.5rem, 4.2vw, 4.8rem); }
-.display-slide--5 .display-friday-items { gap: clamp(16px, 2vw, 30px); }
-.display-slide--5 .display-friday-item { gap: 12px; padding: clamp(24px, 3vw, 42px); border-radius: 20px; }
-.display-slide--5 .display-friday-item strong { font-size: clamp(2.2rem, 3.6vw, 4.4rem); line-height: 1.08; }
-.display-slide--5 .display-friday-item span { font-size: clamp(2rem, 2.8vw, 3.1rem); }
-.display-slide--5 .display-friday-live-card small { font-size: clamp(1.2rem, 1.45vw, 1.55rem); }
-
-
-/* Individual level artwork for the learning pathway slides. */
-.display-slide--2 .display-pathway-grid--dynamic { align-items: stretch; }
-.display-slide--2 .display-pathway-grid--dynamic .display-pathway-level-list { display: none; }
-.display-slide--2 .display-pathway-grid--dynamic .display-pathway-card { grid-template-rows: auto 1fr auto; }
-.display-slide--2 .display-pathway-grid--dynamic .display-pathway-card::after { position: relative; right: auto; bottom: auto; width: 100%; height: auto; min-height: clamp(240px, 31vh, 340px); border-radius: 22px; background-repeat: no-repeat; background-position: left center, center center, right center; background-size: 31% auto, 31% auto, 31% auto; box-shadow: inset 0 0 0 1px rgba(255,255,255,.5); content: ""; }
-.display-slide--2 .display-pathway-grid--dynamic .display-pathway-card--young::after { background-image: url("/display-levels/pre-kids.png"), url("/display-levels/kids.png"), url("/display-levels/juniors.png"); }
-.display-slide--2 .display-pathway-grid--dynamic .display-pathway-card--cambridge::after { background-position: 20% center, 80% center; background-size: 45% auto, 45% auto; background-image: url("/display-levels/cambridge.png"), url("/display-levels/cambridge-intensive.png"); }
-.display-slide--4 .display-content-slide { background: linear-gradient(135deg, #f8fcff 0%, #eaf5fb 54%, #f7fcf9 100%); }
-.display-slide--4 .display-young-levels { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: min(100%, 1250px); gap: clamp(18px, 2.5vw, 40px); }
-.display-slide--4 .display-young-levels span { display: grid; place-items: end center; min-height: clamp(230px, 29vh, 330px); padding: 12px 14px; border: 1px solid rgba(47,125,184,.18); border-radius: 26px; color: transparent; background-color: rgba(255,255,255,.72); background-position: center 22%; background-repeat: no-repeat; background-size: min(82%, 260px) auto; box-shadow: 0 18px 34px rgba(23,59,107,.1); font-size: 0; }
-.display-slide--4 .display-young-levels span:nth-child(1) { background-image: url("/display-levels/pre-kids.png"); }
-.display-slide--4 .display-young-levels span:nth-child(2) { background-image: url("/display-levels/kids.png"); }
-.display-slide--4 .display-young-levels span:nth-child(3) { background-image: url("/display-levels/juniors.png"); }
-.display-slide--4 .display-young-levels span::after { color: var(--display-navy); font-size: clamp(1.2rem, 1.7vw, 1.85rem); font-weight: 850; line-height: 1; }
-.display-slide--4 .display-young-levels span:nth-child(1)::after { content: "Pre-Kids · ages 3–5"; }
-.display-slide--4 .display-young-levels span:nth-child(2)::after { content: "Kids · ages 6–7"; }
-.display-slide--4 .display-young-levels span:nth-child(3)::after { content: "Juniors · ages 8–12"; }
-.display-slide--4 .display-young-levels span:nth-child(n+4) { display: none; }
-.display-slide--4 .display-quote { max-width: 1250px; margin-top: clamp(6px, 1vh, 14px); }
-
-
-/* Serve the level artwork from the public root. */
-.display-slide--2 .display-pathway-grid--dynamic .display-pathway-card--young::after { background-image: url("/pre-kids.png"), url("/kids.png"), url("/juniors.png"); }
-.display-slide--2 .display-pathway-grid--dynamic .display-pathway-card--cambridge::after { background-image: url("/cambridge.png"), url("/cambridge-intensive.png"); }
-.display-slide--4 .display-young-levels span:nth-child(1) { background-image: url("/pre-kids.png"); }
-.display-slide--4 .display-young-levels span:nth-child(2) { background-image: url("/kids.png"); }
-.display-slide--4 .display-young-levels span:nth-child(3) { background-image: url("/juniors.png"); }
