@@ -327,8 +327,8 @@ export default function FridayAt6Page() {
     setEditingExamId(item.id);
     setExamForm({
       session_date: item.session_date || "",
-      start_time: item.start_time || "18:00",
-      end_time: item.end_time || "19:00",
+      start_time: formatClockTime(item.start_time, "18:00"),
+      end_time: formatClockTime(item.end_time, "19:00"),
       level_name: item.level_name || "B1",
       activity_type: item.activity_type || "Reading",
       exam_part: item.exam_part || "",
