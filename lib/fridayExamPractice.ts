@@ -14,10 +14,10 @@ import { isSchoolClosedClient } from "./schoolClosuresClient";
 const allowedLevels = [...fridayTutorialCambridgeLevels];
 
 const activityOptionsByLevel: Record<string, string[]> = {
-  B1: ["Reading", "Listening"],
-  B2: ["Use of English", "Reading", "Listening"],
-  C1: ["Use of English", "Reading", "Listening"],
-  C2: ["Use of English", "Reading", "Listening"],
+  B1: ["Reading", "Listening", "Writing"],
+  B2: ["Use of English", "Reading", "Listening", "Writing"],
+  C1: ["Use of English", "Reading", "Listening", "Writing"],
+  C2: ["Use of English", "Reading", "Listening", "Writing"],
 };
 
 function formatSupabaseError(action: string, error: any) {
