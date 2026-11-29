@@ -14,6 +14,7 @@ import FridayTutorialDutyReminderCard from "../components/teacher/FridayTutorial
 import FridayTutorialAttendanceCard from "../components/teacher/FridayTutorialAttendanceCard";
 import FridayTutorialTeacherMaterialReminderCard from "../components/teacher/FridayTutorialTeacherMaterialReminderCard";
 import TeacherFollowUpActionReminderCard from "../components/teacher/TeacherFollowUpActionReminderCard";
+import TeacherParentMeetingReminderCard from "../components/teacher/TeacherParentMeetingReminderCard";
 import TeacherWorkingDayPanel from "../components/teacher/TeacherWorkingDayPanel";
 import { supabase } from "../../lib/supabase";
 import {
@@ -103,6 +104,7 @@ export default function TeacherPage() {
   const [fridayDutyReminder, setFridayDutyReminder] = useState<any | null>(null);
   const [teacherMaterialReminders, setTeacherMaterialReminders] = useState<any[]>([]);
   const [followUpActionReminders, setFollowUpActionReminders] = useState<any[]>([]);
+  const [parentMeetingReminders, setParentMeetingReminders] = useState<any[]>([]);
 
   useEffect(() => {
     async function loadData() {
@@ -145,6 +147,25 @@ export default function TeacherPage() {
       } catch (error) {
         console.error("Unable to load follow-up action notifications:", error);
         setFollowUpActionReminders([]);
+      }
+
+      try {
+        const meetingResponse = await fetch("/api/teacher/parent-meeting-notices", {
+          headers: {
+            Authorization: `Bearer ${session.access_token}`,
+          },
+          cache: "no-store",
+        });
+        const meetingResult = await meetingResponse.json().catch(() => ({}));
+        if (!meetingResponse.ok) {
+          throw new Error(
+            meetingResult.error || "Unable to load parent meeting notifications."
+          );
+        }
+        setParentMeetingReminders(meetingResult.meetings || []);
+      } catch (meetingError) {
+        console.error("Unable to load parent meeting notifications:", meetingError);
+        setParentMeetingReminders([]);
       }
 
       try {
@@ -205,6 +226,7 @@ export default function TeacherPage() {
           <TeacherAnnouncementBanner teacherId={teacherId} />
           <TeacherMessageNotifications teacherId={teacherId} />
           <TeacherFollowUpActionReminderCard reminders={followUpActionReminders} />
+          <TeacherParentMeetingReminderCard meetings={parentMeetingReminders} />
           <FridayTutorialTeacherMaterialReminderCard reminders={teacherMaterialReminders} />
           <FridayTutorialDutyReminderCard reminder={fridayDutyReminder} />
           <FridayAt6DutyCard duty={fridayAt6Duty} />
