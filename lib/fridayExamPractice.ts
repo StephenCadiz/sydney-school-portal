@@ -1,4 +1,4 @@
-import { supabase } from "./supabase"; import { formatClockTime } from "./timeDisplay";
+import { supabase } from "./supabase";
 import {
   fridayTutorialCambridgeLevels,
   normalizeCambridgeLevel,
@@ -10,6 +10,7 @@ import {
   isB1FridayTutorialSession,
 } from "./fridayTutorials";
 import { isSchoolClosedClient } from "./schoolClosuresClient";
+import { formatClockTime } from "./timeDisplay";
 
 const allowedLevels = [...fridayTutorialCambridgeLevels];
 
