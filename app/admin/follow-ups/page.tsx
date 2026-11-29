@@ -12,7 +12,14 @@ import {
 import { supabase } from "../../../lib/supabase";
 import { formatFridayTutorialApprovedDate } from "../../../lib/fridayTutorials";
 
-const categories = ["Academic", "Behaviour", "Homework", "Attendance", "Other"];
+const categories = [
+  "Academic",
+  "Behaviour",
+  "Homework",
+  "Attendance",
+  "Parent Meeting",
+  "Other",
+];
 const statuses = ["Open", "In Progress", "Resolved"];
 
 type FridayTutorialStatus = {
@@ -85,6 +92,25 @@ function formatDate(date: string | null | undefined) {
   );
 }
 
+function toDateTimeLocal(value: string | null | undefined) {
+  if (!value) return "";
+
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const pad = (part: number) => String(part).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+    date.getDate()
+  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function toIsoDateTime(value: string | null | undefined) {
+  if (!value) return null;
+
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
 function getStatusBadgeStyle(status: string) {
   if (status === "Resolved") {
     return {
@@ -129,6 +155,11 @@ export default function AdminFollowUpsPage() {
     category: "Academic",
     status: "Open",
     admin_seen: false,
+    parent_meeting_scheduled_at: "",
+    parent_meeting_parent_informed: false,
+    parent_meeting_accepted: false,
+    parent_meeting_summary: "",
+    parent_meeting_teacher_acknowledged_at: null as string | null,
   });
 
   const newFollowUpCount = followUps.filter(
@@ -419,6 +450,16 @@ export default function AdminFollowUpsPage() {
       category: item.category || "Academic",
       status: item.status || "Open",
       admin_seen: Boolean(item.admin_seen),
+      parent_meeting_scheduled_at: toDateTimeLocal(
+        item.parent_meeting_scheduled_at
+      ),
+      parent_meeting_parent_informed: Boolean(
+        item.parent_meeting_parent_informed
+      ),
+      parent_meeting_accepted: Boolean(item.parent_meeting_accepted),
+      parent_meeting_summary: item.parent_meeting_summary || "",
+      parent_meeting_teacher_acknowledged_at:
+        item.parent_meeting_teacher_acknowledged_at || null,
     });
   }
 
@@ -470,12 +511,37 @@ export default function AdminFollowUpsPage() {
 
   async function handleSaveEdit(event: React.FormEvent) {
     event.preventDefault();
+
+    if (form.parent_meeting_accepted && !form.parent_meeting_scheduled_at) {
+      setError("Choose a date and time before marking the parent meeting accepted.");
+      return;
+    }
+
     setSaving(true);
     setMessage("");
     setError("");
 
     try {
-      await updateFollowUpDocumentForAdmin(editingId, form);
+      const current = followUps.find((item) => item.id === editingId);
+      const currentMeetingAt = toDateTimeLocal(
+        current?.parent_meeting_scheduled_at
+      );
+      const meetingChanged =
+        Boolean(current?.parent_meeting_accepted) !==
+          Boolean(form.parent_meeting_accepted) ||
+        currentMeetingAt !== form.parent_meeting_scheduled_at ||
+        Boolean(current?.parent_meeting_parent_informed) !==
+          Boolean(form.parent_meeting_parent_informed);
+
+      await updateFollowUpDocumentForAdmin(editingId, {
+        ...form,
+        parent_meeting_scheduled_at: toIsoDateTime(
+          form.parent_meeting_scheduled_at
+        ),
+        parent_meeting_teacher_acknowledged_at: meetingChanged
+          ? null
+          : form.parent_meeting_teacher_acknowledged_at,
+      });
       setEditingId("");
       await loadFollowUps();
       setMessage("Follow-up document updated.");
@@ -609,6 +675,102 @@ export default function AdminFollowUpsPage() {
             Reviewed by admin
           </label>
 
+          <div
+            style={{
+              marginTop: "22px",
+              padding: "16px",
+              borderRadius: "12px",
+              border: "1px solid #cfe0f5",
+              background: "linear-gradient(135deg, #f7fbff, #eef6ff)",
+            }}
+          >
+            <h3
+              style={{
+                margin: "0 0 6px",
+                color: "var(--ss-blue-dark)",
+                fontSize: "17px",
+              }}
+            >
+              Parent meeting
+            </h3>
+            <p style={{ margin: "0 0 14px", color: "#667085", fontSize: "14px" }}>
+              Schedule a meeting and notify the assigned teacher on their dashboard.
+            </p>
+
+            <label style={labelStyle} htmlFor="parent-meeting-date">
+              Meeting date and time
+            </label>
+            <input
+              id="parent-meeting-date"
+              type="datetime-local"
+              value={form.parent_meeting_scheduled_at}
+              onChange={(event) =>
+                updateForm("parent_meeting_scheduled_at", event.target.value)
+              }
+              style={inputStyle}
+            />
+
+            <div style={{ height: "12px" }} />
+
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                color: "#333",
+                fontWeight: 600,
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={form.parent_meeting_parent_informed}
+                onChange={(event) =>
+                  updateForm("parent_meeting_parent_informed", event.target.checked)
+                }
+              />
+              Parent informed
+            </label>
+
+            <label
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                color: "#333",
+                fontWeight: 600,
+                marginTop: "10px",
+              }}
+            >
+              <input
+                type="checkbox"
+                checked={form.parent_meeting_accepted}
+                onChange={(event) =>
+                  updateForm("parent_meeting_accepted", event.target.checked)
+                }
+              />
+              Accepted
+            </label>
+
+            {form.parent_meeting_accepted && (
+              <div style={{ marginTop: "12px" }}>
+                <label style={labelStyle} htmlFor="parent-meeting-summary">
+                  Meeting summary
+                </label>
+                <textarea
+                  id="parent-meeting-summary"
+                  rows={4}
+                  maxLength={10000}
+                  value={form.parent_meeting_summary}
+                  onChange={(event) =>
+                    updateForm("parent_meeting_summary", event.target.value)
+                  }
+                  placeholder="Add the important points after the meeting..."
+                  style={{ ...inputStyle, resize: "vertical" }}
+                />
+              </div>
+            )}
+          </div>
+
           <div style={{ marginTop: "22px", display: "flex", gap: "10px" }}>
             <button type="submit" disabled={saving} style={primaryButtonStyle}>
               {saving ? "Saving..." : "Save Changes"}
@@ -741,6 +903,41 @@ export default function AdminFollowUpsPage() {
                       {item.status || "Open"}
                     </span>
                   </p>
+
+                  {item.parent_meeting_scheduled_at && (
+                    <div
+                      style={{
+                        background: item.parent_meeting_accepted ? "#edf7f1" : "#f8fafd",
+                        border: "1px solid #cfe0f5",
+                        borderRadius: "10px",
+                        padding: "12px 14px",
+                        marginBottom: "14px",
+                        color: "#334155",
+                      }}
+                    >
+                      <strong style={{ color: "var(--ss-blue-dark)" }}>
+                        Parent meeting
+                      </strong>
+                      <div style={{ marginTop: "5px" }}>
+                        {new Date(item.parent_meeting_scheduled_at).toLocaleString(
+                          "en-GB",
+                          {
+                            dateStyle: "full",
+                            timeStyle: "short",
+                          }
+                        )}
+                        {item.parent_meeting_accepted ? " · Accepted" : " · Pending"}
+                      </div>
+                      <div style={{ marginTop: "4px", fontSize: "13px" }}>
+                        Parent informed: {item.parent_meeting_parent_informed ? "Yes" : "No"}
+                      </div>
+                      {item.parent_meeting_summary && (
+                        <p style={{ margin: "8px 0 0", lineHeight: 1.5 }}>
+                          <strong>Summary:</strong> {item.parent_meeting_summary}
+                        </p>
+                      )}
+                    </div>
+                  )}
 
                   {actionFollowUpId === item.id && (
                     <form
