@@ -352,6 +352,8 @@ export async function updateFollowUpDocumentForAdmin(
   updates: any
 ) {
   const category = updates.category || "Other";
+  const meetingAccepted = Boolean(updates.parent_meeting_accepted);
+  const meetingScheduledAt = updates.parent_meeting_scheduled_at || null;
   const { error } = await supabase
     .from("follow_up_documents")
     .update({
@@ -360,6 +362,16 @@ export async function updateFollowUpDocumentForAdmin(
       status: updates.status,
       admin_seen: updates.admin_seen,
       recommend_friday_tutorial: category === "Academic",
+      parent_meeting_scheduled_at: meetingScheduledAt,
+      parent_meeting_parent_informed: Boolean(
+        updates.parent_meeting_parent_informed
+      ),
+      parent_meeting_accepted: meetingAccepted,
+      parent_meeting_summary: meetingAccepted
+        ? String(updates.parent_meeting_summary || "").trim() || null
+        : null,
+      parent_meeting_teacher_acknowledged_at:
+        updates.parent_meeting_teacher_acknowledged_at || null,
       updated_at: new Date().toISOString(),
     })
     .eq("id", id);
@@ -428,6 +440,30 @@ export async function markFollowUpActionRead(id: string) {
     const payload = await response.json().catch(() => null);
     throw new Error(
       payload?.error || "Unable to mark the follow-up notification as opened."
+    );
+  }
+}
+
+export async function markParentMeetingRead(id: string) {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  if (!session?.access_token) return;
+
+  const response = await fetch(
+    `/api/teacher/parent-meeting-notices/${encodeURIComponent(id)}/acknowledge`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${session.access_token}`,
+      },
+    }
+  );
+  if (!response.ok) {
+    const payload = await response.json().catch(() => null);
+    throw new Error(
+      payload?.error || "Unable to mark the parent meeting notification as read."
     );
   }
 }

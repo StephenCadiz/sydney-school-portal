@@ -392,6 +392,7 @@ function BreakdownList({
 
 export default function AdminDashboard() {
   const [unreviewedFollowUps, setUnreviewedFollowUps] = useState<any[]>([]);
+  const [parentMeetingReminders, setParentMeetingReminders] = useState<any[]>([]);
   const [mockResultsAwaitingReview, setMockResultsAwaitingReview] = useState(0);
   const [calendarEvents, setCalendarEvents] = useState<any[]>([]);
   const [calendarGroups, setCalendarGroups] = useState<any[]>([]);
@@ -491,9 +492,27 @@ export default function AdminDashboard() {
         if (isRestricted === false) {
           const data = await getUnreviewedFollowUpsForAdmin();
           setUnreviewedFollowUps(data);
+
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
+          if (session?.access_token) {
+            const response = await fetch("/api/admin/parent-meeting-notices", {
+              cache: "no-store",
+              headers: { Authorization: `Bearer ${session.access_token}` },
+            });
+            const payload = await response.json().catch(() => ({}));
+            if (!response.ok) {
+              throw new Error(
+                payload.error || "Unable to load parent meeting reminders."
+              );
+            }
+            setParentMeetingReminders(payload.meetings || []);
+          }
         }
       } catch (error) {
         console.error("Unable to load unreviewed follow-ups:", error);
+        setParentMeetingReminders([]);
       }
 
       const calendarSources = await Promise.allSettled([
@@ -775,6 +794,48 @@ export default function AdminDashboard() {
                         · {new Date(item.created_at).toLocaleDateString()}
                       </>
                     )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
+        )}
+
+        {restrictedAdmin === false && parentMeetingReminders.length > 0 && (
+          <section
+            className="admin-dashboard-alert-card"
+            aria-labelledby="admin-parent-meeting-reminder-title"
+          >
+            <div className="admin-dashboard-alert-header">
+              <div>
+                <h2 id="admin-parent-meeting-reminder-title">
+                  Parent meetings in the next 3 hours
+                </h2>
+                <p>
+                  These accepted meetings are coming up soon. The assigned teacher
+                  will also see a dashboard reminder.
+                </p>
+              </div>
+
+              <Link href="/admin/follow-ups" className="admin-dashboard-button">
+                Open Follow Ups
+                <DashboardIcon name="chevron" size={16} />
+              </Link>
+            </div>
+
+            <div className="admin-dashboard-follow-up-list">
+              {parentMeetingReminders.map((meeting) => (
+                <div key={meeting.id} className="admin-dashboard-follow-up-item">
+                  <strong>{meeting.student_name}</strong>
+                  <div>
+                    {new Date(meeting.meeting_at).toLocaleString("en-GB", {
+                      timeZone: "Europe/Madrid",
+                      dateStyle: "full",
+                      timeStyle: "short",
+                    })}
+                    {" · "}
+                    {meeting.teacher_name}
+                    {meeting.class_label ? ` · ${meeting.class_label}` : ""}
                   </div>
                 </div>
               ))}
