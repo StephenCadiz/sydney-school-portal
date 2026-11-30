@@ -31851,7 +31851,7 @@ html[data-pwa-viewport-locked] body {
 .display-url-card strong { color: var(--display-navy); max-width: 100%; font-size: clamp(1.7rem, 2.7vw, 2.8rem); letter-spacing: -.035em; line-height: 1.12; overflow-wrap: anywhere; word-break: break-word; }
 .display-url-card small { color: #66809b; font-size: 1.05rem; }
 .display-slide--8 .display-url-card { width: min(100%, 1120px); max-width: none; }
-.display-slide--8 .display-url-card strong { white-space: nowrap; overflow-wrap: normal; word-break: normal; font-size: clamp(1.15rem, 2.1vw, 2.2rem); letter-spacing: -.05em; }
+.display-slide--8 .display-url-card strong { white-space: nowrap; overflow-wrap: normal; word-break: normal; font-size: clamp(1rem, 1.5vw, 1.8rem); letter-spacing: -.055em; }
 .display-hint { font-size: 1.22rem !important; }
 .display-feature-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 1120px; gap: 14px; }
 .display-feature-grid > div { display: grid; gap: 7px; padding: 17px; border: 1px solid rgba(47,125,184,.15); border-radius: 16px; background: rgba(255,255,255,.7); }
