@@ -36,7 +36,7 @@ type DisplayData = {
 const PORTAL_URL = "www.sydneyschoolsanfernando.com";
 const PORTAL_LINK = "https://www.sydneyschoolsanfernando.com";
 const CAMBRIDGE_LEVELS = new Set(["b1", "b2", "c1", "c2"]);
-const DISPLAY_SLIDE_COUNT = 11;
+const DISPLAY_SLIDE_COUNT = 10;
 
 const fallbackLevels = GLOBAL_LEVEL_ORDER.filter(
   (level) => level !== "Support Classes"
@@ -256,10 +256,6 @@ function DisplayPage() {
     () => displayLevelList(data.levels, (name) => CAMBRIDGE_LEVELS.has(name)),
     [data.levels]
   );
-  const youngLearnerLevels = useMemo(
-    () => displayLevelList(data.levels, (name) => !CAMBRIDGE_LEVELS.has(name) && name !== "support classes"),
-    [data.levels]
-  );
   const currentFridayItems = data.friday?.items || [];
 
   return (
@@ -305,40 +301,28 @@ function DisplayPage() {
             )}
 
             {slideIndex === 2 && (
-              <div className="display-content-slide display-content-slide--pathways">
-                <SlideKicker>Our learning pathways</SlideKicker>
-                <h2>Learning for every stage.</h2>
-                <div className="display-pathway-grid display-pathway-grid--dynamic">
-                  <div className="display-pathway-card display-pathway-card--cambridge">
-                    <div className="display-pathway-card-header">
-                      <span className="display-card-label">Cambridge</span>
-                      <span className="display-pathway-count">{cambridgeLevels.length} levels</span>
-                    </div>
-                    <div className="display-pathway-level-list" aria-label="Cambridge levels">
-                      {cambridgeLevels.map((level, index) => (
-                        <div className="display-pathway-level-row" key={level.name}>
-                          <span className="display-pathway-level-index">{String(index + 1).padStart(2, "0")}</span>
-                          <strong>{level.name}</strong>
-                        </div>
-                      ))}
-                    </div>
-                    <p className="display-pathway-note">Cambridge English exam preparation.</p>
+              <div className="display-content-slide display-content-slide--writing-workshops">
+                <div className="display-writing-workshop-copy">
+                  <SlideKicker>New at Sydney School</SlideKicker>
+                  <div className="display-writing-wordmark" aria-label="Writing workshops">
+                    <span>Writing</span>
+                    <span>workshops!</span>
                   </div>
-                  <div className="display-pathway-card display-pathway-card--young">
-                    <div className="display-pathway-card-header">
-                      <span className="display-card-label">Young Learners</span>
-                      <span className="display-pathway-count">{youngLearnerLevels.length} levels</span>
-                    </div>
-                    <div className="display-pathway-level-list" aria-label="Young Learner levels">
-                      {youngLearnerLevels.map((level, index) => (
-                        <div className="display-pathway-level-row" key={level.name}>
-                          <span className="display-pathway-level-index">{String(index + 1).padStart(2, "0")}</span>
-                          <strong>{level.name}</strong>
-                        </div>
-                      ))}
-                    </div>
-                    <p className="display-pathway-note">Age-appropriate English.</p>
-                  </div>
+                  <h2>Improve your writing.<br />Get better results.</h2>
+                  <p className="display-lead">Tips and advice to help you write with confidence.</p>
+                  <p className="display-writing-cta">Don&apos;t miss the opportunity. Keep an eye on your Sydney School App to see when Writing Workshops will be taking place.</p>
+                </div>
+                <div className="display-writing-illustration">
+                  <Image
+                    src="/writing-workshop-student.png"
+                    alt="Student writing in a workshop"
+                    width={900}
+                    height={600}
+                    priority
+                  />
+                  <div className="display-writing-spark display-writing-spark--one">Ideas</div>
+                  <div className="display-writing-spark display-writing-spark--two">Tips</div>
+                  <div className="display-writing-spark display-writing-spark--three">Results</div>
                 </div>
               </div>
             )}
@@ -370,18 +354,6 @@ function DisplayPage() {
 
             {slideIndex === 4 && (
               <div className="display-content-slide">
-                <SlideKicker>Young Learners</SlideKicker>
-                <h2>Strong foundations, happy classrooms.</h2>
-                <p className="display-lead">Young Learners move through the current school levels with engaging lessons, regular class exams and resources that match their stage.</p>
-                <div className="display-young-levels">
-                  {youngLearnerLevels.map((level) => <span key={level.name}>{level.name}</span>)}
-                </div>
-                <div className="display-quote">“The best progress starts when learners feel comfortable enough to try.”</div>
-              </div>
-            )}
-
-            {slideIndex === 5 && (
-              <div className="display-content-slide">
                 <SlideKicker>Live from the school calendar</SlideKicker>
                 <h2>Friday Tutorial</h2>
                 {data.friday ? (
@@ -400,7 +372,7 @@ function DisplayPage() {
               </div>
             )}
 
-            {slideIndex === 6 && (
+            {slideIndex === 5 && (
               <div className="display-content-slide display-content-slide--exam-practice">
                 <SlideKicker>Friday Exam Practice</SlideKicker>
                 {data.fridayExamPractice ? (
@@ -422,7 +394,7 @@ function DisplayPage() {
               </div>
             )}
 
-            {slideIndex === 7 && (
+            {slideIndex === 6 && (
               <div className="display-content-slide display-content-slide--split">
                 <div>
                   <SlideKicker>Friday Tutorial</SlideKicker>
@@ -437,7 +409,7 @@ function DisplayPage() {
               </div>
             )}
 
-            {slideIndex === 8 && (
+            {slideIndex === 7 && (
               <div className="display-content-slide display-content-slide--split display-content-slide--portal">
                 <div>
                   <SlideKicker>Student access</SlideKicker>
@@ -450,7 +422,7 @@ function DisplayPage() {
               </div>
             )}
 
-            {slideIndex === 9 && (
+            {slideIndex === 8 && (
               <div className="display-content-slide display-content-slide--split display-content-slide--app">
                 <div>
                   <SlideKicker>Student app and website</SlideKicker>
@@ -468,7 +440,7 @@ function DisplayPage() {
               </div>
             )}
 
-            {slideIndex === 10 && (
+            {slideIndex === 9 && (
               <div className="display-cover-slide display-cover-slide--closing">
                 <div className="display-closing-line" />
                 <BrandMark />
