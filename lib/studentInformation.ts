@@ -61,6 +61,35 @@ export function formatAverage(value: any) {
   return Number.isInteger(rounded) ? String(rounded) : rounded.toFixed(1);
 }
 
+async function getCambridgeHomeworkOutstandingCounts(studentId: string) {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  if (!session?.access_token) {
+    throw new Error("No user logged in.");
+  }
+
+  const response = await fetch(
+    `/api/admin/student-information/homework-outstanding?studentType=profile&studentId=${encodeURIComponent(studentId)}`,
+    {
+      cache: "no-store",
+      headers: { Authorization: `Bearer ${session.access_token}` },
+    }
+  );
+  const payload = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(payload?.error || "Unable to load outstanding homework.");
+  }
+
+  return {
+    reading: Number(payload?.outstanding?.reading) || 0,
+    listening: Number(payload?.outstanding?.listening) || 0,
+    writing: Number(payload?.outstanding?.writing) || 0,
+  };
+}
+
 function getStudentMockAverage(row: any) {
   const components = [row.reading, row.writing, row.listening, row.speaking].map(
     toNumber
@@ -543,10 +572,13 @@ export async function getCambridgeFridayTutorialProgressSummary(
 }
 
 export async function getCambridgeStudentResultsSummary(studentId: string) {
-  const { data, error } = await supabase
-    .from("results")
-    .select("*")
-    .eq("student_id", studentId);
+  const [{ data, error }, homeworkOutstanding] = await Promise.all([
+    supabase
+      .from("results")
+      .select("*")
+      .eq("student_id", studentId),
+    getCambridgeHomeworkOutstandingCounts(studentId),
+  ]);
 
   if (error) {
     throw new Error(formatSupabaseError("Cambridge result load", error));
@@ -583,6 +615,7 @@ export async function getCambridgeStudentResultsSummary(studentId: string) {
         practiceRows.map((item) => item.percentage)
       ),
     },
+    homework_outstanding: homeworkOutstanding,
     mock: {
       rows: enrichedMockRows,
       reading_average: calculateAverage(mockRows.map((item) => item.reading)),

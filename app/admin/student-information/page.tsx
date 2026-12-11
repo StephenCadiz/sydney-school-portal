@@ -434,6 +434,30 @@ function CambridgeResults({
               No practice results found.
             </p>
           )}
+
+          <h3 style={{ color: "#111827", margin: "22px 0 12px", fontSize: "17px" }}>
+            Homework Outstanding
+          </h3>
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))",
+              gap: "12px",
+            }}
+          >
+            <StatCard
+              label={readingLabel}
+              value={student.results_summary?.homework_outstanding?.reading || 0}
+            />
+            <StatCard
+              label="Listening"
+              value={student.results_summary?.homework_outstanding?.listening || 0}
+            />
+            <StatCard
+              label="Writing"
+              value={student.results_summary?.homework_outstanding?.writing || 0}
+            />
+          </div>
         </div>}
 
         {section === "friday" && (

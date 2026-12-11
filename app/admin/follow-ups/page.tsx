@@ -850,7 +850,17 @@ export default function AdminFollowUpsPage() {
                         Add Action Taken
                       </button>
 
-                      <button onClick={() => startEdit(item)} style={secondaryButtonStyle}>
+                      <button
+                        onClick={() => startEdit(item)}
+                        style={{ ...secondaryButtonStyle, marginLeft: "10px" }}
+                      >
+                        Parent Meeting
+                      </button>
+
+                      <button
+                        onClick={() => startEdit(item)}
+                        style={{ ...secondaryButtonStyle, marginLeft: "10px" }}
+                      >
                         <span style={{ marginLeft: "10px" }}>Edit</span>
                       </button>
 

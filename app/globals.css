@@ -25215,6 +25215,10 @@ img {
 .admin-pwa-student-skill-grid span { background: rgba(232,243,255,.72); border-radius: 9px; display: grid; gap: 2px; padding: 7px 6px; text-align: center; }
 .admin-pwa-student-skill-grid small { color: #60758a; font-size: .62rem; font-weight: 750; letter-spacing: 0; overflow-wrap: anywhere; text-transform: none; }
 .admin-pwa-student-skill-grid strong { font-size: .88rem; }
+.admin-pwa-student-outstanding-grid { display: grid; gap: 6px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.admin-pwa-student-outstanding-grid span { background: rgba(255,244,226,.78); border-radius: 9px; display: grid; gap: 2px; padding: 7px 6px; text-align: center; }
+.admin-pwa-student-outstanding-grid small { color: #60758a; font-size: .62rem; font-weight: 750; letter-spacing: 0; overflow-wrap: anywhere; text-transform: none; }
+.admin-pwa-student-outstanding-grid strong { color: #9a5b05; font-size: .88rem; }
 .admin-pwa-settings-page { max-width: none; min-height: 0; padding: 0; }
 .admin-pwa-settings-actions {
   border-top: 1px solid rgba(151, 194, 225, 0.28);

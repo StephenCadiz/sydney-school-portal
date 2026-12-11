@@ -153,6 +153,23 @@ export default function AdminPwaStudentInformation() {
                     </div>
                   )}
                 </div>
+                {selectedStudent.student_type !== "young_learner" && (
+                  <div className="admin-pwa-student-homework-outstanding">
+                    <span>Homework outstanding</span>
+                    <div className="admin-pwa-student-outstanding-grid">
+                      {[
+                        ["reading", getCambridgeReadingSkillLabel(selectedStudent.level_name)],
+                        ["listening", "Listening"],
+                        ["writing", "Writing"],
+                      ].map(([skill, label]) => (
+                        <span key={skill}>
+                          <small>{label}</small>
+                          <strong>{selectedStudent.results_summary?.homework_outstanding?.[skill] || 0}</strong>
+                        </span>
+                      ))}
+                    </div>
+                  </div>
+                )}
                 <div className="admin-pwa-student-follow-up"><span>Follow-up documents</span><strong>{selectedStudent.follow_ups?.length ? "Yes" : "No"}</strong></div>
               </div>
             )}
