@@ -113,6 +113,16 @@ function getTodayDateMadrid() {
   return `${values.year}-${values.month}-${values.day}`;
 }
 
+function getFridayForWeek(dateValue: string) {
+  const date = new Date(`${dateValue}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const weekday = date.getUTCDay();
+  const daysUntilFriday = weekday <= 5 ? 5 - weekday : 6;
+  date.setUTCDate(date.getUTCDate() + daysUntilFriday);
+  return date.toISOString().slice(0, 10);
+}
+
 function getStatusStyle(status: string) {
   if (status === "yes") {
     return { color: "#166534", background: "#dcfce7" };
@@ -160,6 +170,8 @@ const FRIDAY_TUTORIAL_LEVEL_ORDER = [
   "B2",
   "C1",
 ] as const;
+
+type FridayDutyView = "current" | "previous" | "future";
 
 function getFridayTutorialLevelRank(levelName: string | null | undefined) {
   const normalized = String(levelName || "")
@@ -244,6 +256,7 @@ function StatusSelect({
 
 export default function AdminFridayTutorialsPage() {
   const [activeTab, setActiveTab] = useState("weekly");
+  const [dutyView, setDutyView] = useState<FridayDutyView>("current");
   const [settings, setSettings] = useState<any>(null);
   const [rotationClosures, setRotationClosures] = useState<any[]>([]);
   const [historicalSessions, setHistoricalSessions] = useState<any[]>([]);
@@ -271,47 +284,82 @@ export default function AdminFridayTutorialsPage() {
     first_session_type: "kids2_junior3",
   });
 
-  const upcomingTutorials = useMemo(
-    () => calculateUpcomingFridayTutorials(settings, 10, rotationClosures),
+  const todayDate = getTodayDateMadrid();
+  const currentWeekFriday = getFridayForWeek(todayDate);
+  const rotationTutorials = useMemo(
+    () => calculateUpcomingFridayTutorials(settings, 520, rotationClosures),
     [rotationClosures, settings]
   );
   const calculatedPreviousTutorials = useMemo(
     () =>
       calculatePreviousFridayTutorials(
         settings,
-        getTodayDateMadrid(),
+        todayDate,
         rotationClosures
       ),
-    [rotationClosures, settings]
+    [rotationClosures, settings, todayDate]
   );
   const previousTutorials = useMemo(() => {
-    const today = getTodayDateMadrid();
     const byKey = new Map<string, any>();
     [...calculatedPreviousTutorials, ...historicalSessions]
-      .filter((tutorial) => String(tutorial.session_date || "") < today)
+      .filter((tutorial) => String(tutorial.session_date || "") < todayDate)
       .forEach((tutorial) => {
         byKey.set(`${tutorial.session_date}|${tutorial.tutorial_group}`, tutorial);
       });
     return Array.from(byKey.values()).sort((first, second) =>
       String(second.session_date).localeCompare(String(first.session_date))
     );
-  }, [calculatedPreviousTutorials, historicalSessions]);
+  }, [calculatedPreviousTutorials, historicalSessions, todayDate]);
+  const currentWeekTutorials = useMemo(() => {
+    const byKey = new Map<string, any>();
+    [...rotationTutorials, ...historicalSessions]
+      .filter((tutorial) => String(tutorial.session_date || "") === currentWeekFriday)
+      .forEach((tutorial) => {
+        byKey.set(`${tutorial.session_date}|${tutorial.tutorial_group}`, tutorial);
+      });
+    return Array.from(byKey.values()).sort((first, second) =>
+      String(first.tutorial_group_label || first.tutorial_group || "").localeCompare(
+        String(second.tutorial_group_label || second.tutorial_group || "")
+      )
+    );
+  }, [currentWeekFriday, historicalSessions, rotationTutorials]);
+  const futureTutorials = useMemo(
+    () =>
+      rotationTutorials.filter(
+        (tutorial) => String(tutorial.session_date || "") > currentWeekFriday
+      ),
+    [currentWeekFriday, rotationTutorials]
+  );
   const availableTutorials = useMemo(() => {
     const byKey = new Map<string, any>();
-    [...previousTutorials, ...upcomingTutorials].forEach((tutorial) => {
+    [...previousTutorials, ...rotationTutorials].forEach((tutorial) => {
       byKey.set(`${tutorial.session_date}|${tutorial.tutorial_group}`, tutorial);
     });
     return Array.from(byKey.values());
-  }, [previousTutorials, upcomingTutorials]);
+  }, [previousTutorials, rotationTutorials]);
+  const displayedTutorials =
+    dutyView === "previous"
+      ? previousTutorials
+      : dutyView === "future"
+        ? futureTutorials
+        : currentWeekTutorials;
+  const selectedDisplaySessionKey = displayedTutorials.some(
+    (tutorial) =>
+      `${tutorial.session_date}|${tutorial.tutorial_group}` === selectedSessionKey
+  )
+    ? selectedSessionKey
+    : displayedTutorials[0]
+      ? `${displayedTutorials[0].session_date}|${displayedTutorials[0].tutorial_group}`
+      : "";
   const rotationPreview = useMemo(
     () => calculateFridayTutorialCalendar(settings, 6, rotationClosures),
     [rotationClosures, settings]
   );
   const selectedTutorial =
-    availableTutorials.find(
+    displayedTutorials.find(
       (tutorial) =>
         `${tutorial.session_date}|${tutorial.tutorial_group}` === selectedSessionKey
-    ) || upcomingTutorials[0];
+    ) || displayedTutorials[0] || null;
   const suggestedStudents = students.filter(
     (student) => student.approval_status === "suggested"
   );
@@ -319,18 +367,6 @@ export default function AdminFridayTutorialsPage() {
     (student) => student.approval_status === "approved" && student.active !== false
   );
   const groupedActiveStudents = groupByTutorialGroup(activeStudents);
-  const selectedUpcomingSessionKey = upcomingTutorials.some(
-    (tutorial) =>
-      `${tutorial.session_date}|${tutorial.tutorial_group}` === selectedSessionKey
-  )
-    ? selectedSessionKey
-    : "";
-  const selectedPreviousSessionKey = previousTutorials.some(
-    (tutorial) =>
-      `${tutorial.session_date}|${tutorial.tutorial_group}` === selectedSessionKey
-  )
-    ? selectedSessionKey
-    : "";
 
   async function loadMasterData() {
     setLoading(true);
@@ -416,30 +452,56 @@ export default function AdminFridayTutorialsPage() {
   useEffect(() => {
     if (!settings || availableTutorials.length === 0) return;
 
-    const requestedExists = requestedSessionKey
-      ? availableTutorials.some(
+    const requestedTutorial = requestedSessionKey
+      ? availableTutorials.find(
           (tutorial) =>
             `${tutorial.session_date}|${tutorial.tutorial_group}` ===
             requestedSessionKey
         )
-      : false;
-    const firstSession = upcomingTutorials[0];
-    const fallbackSession = firstSession || availableTutorials[0];
-    const nextKey = requestedExists
-      ? requestedSessionKey
-      : `${fallbackSession.session_date}|${fallbackSession.tutorial_group}`;
+      : null;
+
+    if (requestedTutorial) {
+      const requestedView: FridayDutyView =
+        String(requestedTutorial.session_date) < currentWeekFriday
+          ? "previous"
+          : String(requestedTutorial.session_date) > currentWeekFriday
+            ? "future"
+            : "current";
+      setDutyView(requestedView);
+      setSelectedSessionKey(requestedSessionKey);
+      setRequestedSessionKey("");
+      return;
+    }
+
+    const fallbackSession =
+      currentWeekTutorials[0] || futureTutorials[0] || previousTutorials[0];
+    if (!fallbackSession) return;
+    const nextKey = `${fallbackSession.session_date}|${fallbackSession.tutorial_group}`;
+    const activeTutorials =
+      dutyView === "previous"
+        ? previousTutorials
+        : dutyView === "future"
+          ? futureTutorials
+          : currentWeekTutorials;
 
     setSelectedSessionKey((current) => {
-      if (requestedExists) return nextKey;
-
-      return availableTutorials.some(
+      return activeTutorials.some(
         (tutorial) =>
           `${tutorial.session_date}|${tutorial.tutorial_group}` === current
       )
         ? current
         : nextKey;
     });
-  }, [availableTutorials, requestedSessionKey, settings, upcomingTutorials]);
+  }, [
+    availableTutorials,
+    currentWeekFriday,
+    currentWeekTutorials,
+    dutyView,
+    futureTutorials,
+    previousTutorials,
+    requestedSessionKey,
+    settings,
+  ]);
 
   useEffect(() => {
     if (!selectedTutorial) return;
@@ -485,6 +547,22 @@ export default function AdminFridayTutorialsPage() {
       ...current,
       [field]: value,
     }));
+  }
+
+  function selectDutyView(nextView: FridayDutyView) {
+    setDutyView(nextView);
+    const nextTutorials =
+      nextView === "previous"
+        ? previousTutorials
+        : nextView === "future"
+          ? futureTutorials
+          : currentWeekTutorials;
+    const nextTutorial = nextTutorials[0];
+    setSelectedSessionKey(
+      nextTutorial
+        ? `${nextTutorial.session_date}|${nextTutorial.tutorial_group}`
+        : ""
+    );
   }
 
   async function handleSaveSettings(event: React.FormEvent) {
@@ -928,42 +1006,72 @@ export default function AdminFridayTutorialsPage() {
                   Friday Tutorial List
                 </h2>
                 <p>
-                  Weekly register for the selected Friday session.
+                  Current week’s register is shown first. Use the controls to
+                  review previous or future tutorial duties.
                 </p>
               </div>
 
-              {settings && availableTutorials.length > 0 && (
+              {settings && (
                 <div className="friday-weekly-date-fields">
-                  <label className="friday-weekly-date-field">
-                    <span style={labelStyle}>Upcoming Friday date</span>
-                    <select
-                      value={selectedUpcomingSessionKey}
-                      onChange={(event) => setSelectedSessionKey(event.target.value)}
-                      style={inputStyle}
-                    >
-                      <option value="">Choose an upcoming Friday</option>
-                      {upcomingTutorials.map((tutorial) => {
-                        const key = `${tutorial.session_date}|${tutorial.tutorial_group}`;
+                  <div
+                    style={{
+                      display: "flex",
+                      gap: "8px",
+                      flexWrap: "wrap",
+                      justifyContent: "flex-end",
+                    }}
+                  >
+                    {(
+                      [
+                        ["current", "Current week"],
+                        ["previous", "Previous duties"],
+                        ["future", "Future duties"],
+                      ] as [FridayDutyView, string][]
+                    ).map(([view, label]) => {
+                      const count =
+                        view === "current"
+                          ? currentWeekTutorials.length
+                          : view === "previous"
+                            ? previousTutorials.length
+                            : futureTutorials.length;
+                      const isActive = dutyView === view;
 
-                        return (
-                          <option key={key} value={key}>
-                            {formatShortDate(tutorial.session_date)} -{" "}
-                            {tutorial.tutorial_group_label}
-                          </option>
-                        );
-                      })}
-                    </select>
-                  </label>
-                  {previousTutorials.length > 0 && (
+                      return (
+                        <button
+                          key={view}
+                          type="button"
+                          onClick={() => selectDutyView(view)}
+                          disabled={count === 0}
+                          style={{
+                            ...primaryButtonStyle,
+                            background: isActive ? "var(--ss-blue)" : "#ffffff",
+                            color: isActive ? "#ffffff" : "var(--ss-blue-dark)",
+                            border: "1px solid var(--ss-border)",
+                            opacity: count === 0 ? 0.55 : 1,
+                            cursor: count === 0 ? "not-allowed" : "pointer",
+                          }}
+                        >
+                          {label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {displayedTutorials.length > 0 ? (
                     <label className="friday-weekly-date-field">
-                      <span style={labelStyle}>Previous Friday date</span>
+                      <span style={labelStyle}>
+                        {dutyView === "current"
+                          ? `This week · Friday ${formatShortDate(currentWeekFriday)}`
+                          : dutyView === "previous"
+                            ? "Previous Friday duty"
+                            : "Future Friday duty"}
+                      </span>
                       <select
-                        value={selectedPreviousSessionKey}
+                        value={selectedDisplaySessionKey}
                         onChange={(event) => setSelectedSessionKey(event.target.value)}
                         style={inputStyle}
                       >
-                        <option value="">Choose a previous Friday</option>
-                        {previousTutorials.map((tutorial) => {
+                        {displayedTutorials.map((tutorial) => {
                           const key = `${tutorial.session_date}|${tutorial.tutorial_group}`;
 
                           return (
@@ -975,6 +1083,10 @@ export default function AdminFridayTutorialsPage() {
                         })}
                       </select>
                     </label>
+                  ) : (
+                    <p style={{ color: "#4b5563", margin: 0 }}>
+                      There is no Friday Tutorial duty scheduled for this view.
+                    </p>
                   )}
                 </div>
               )}
