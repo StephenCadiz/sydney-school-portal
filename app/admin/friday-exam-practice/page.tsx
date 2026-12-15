@@ -108,6 +108,29 @@ function formatDate(date: string) {
   });
 }
 
+function getTodayDateMadrid() {
+  const parts = new Intl.DateTimeFormat("en-GB", {
+    timeZone: "Europe/Madrid",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit",
+  }).formatToParts(new Date());
+  const values = Object.fromEntries(parts.map((part) => [part.type, part.value]));
+  return `${values.year}-${values.month}-${values.day}`;
+}
+
+function getFridayForWeek(dateValue: string) {
+  const date = new Date(`${dateValue}T00:00:00Z`);
+  if (Number.isNaN(date.getTime())) return "";
+
+  const weekday = date.getUTCDay();
+  const daysUntilFriday = weekday <= 5 ? 5 - weekday : 6;
+  date.setUTCDate(date.getUTCDate() + daysUntilFriday);
+  return date.toISOString().slice(0, 10);
+}
+
+type DutyView = "current" | "previous" | "future";
+
 function groupByDate(items: any[]) {
   return items.reduce<Record<string, any[]>>((groups, item) => {
     const date = item.session_date || "No date";
@@ -147,6 +170,8 @@ function LinkButton({
 export default function FridayAt6Page() {
   const [sessions, setSessions] = useState<any[]>([]);
   const [duties, setDuties] = useState<any[]>([]);
+  const [dutyView, setDutyView] = useState<DutyView>("current");
+  const [selectedDutyDate, setSelectedDutyDate] = useState("");
   const [teachers, setTeachers] = useState<any[]>([]);
   const [tutorialSettings, setTutorialSettings] = useState<any | null>(null);
   const [rotationClosures, setRotationClosures] = useState<any[]>([]);
@@ -174,6 +199,62 @@ export default function FridayAt6Page() {
   const orderedSessionDates = Object.keys(groupedSessions).sort((first, second) =>
     first.localeCompare(second)
   );
+  const todayDate = getTodayDateMadrid();
+  const currentWeekFriday = getFridayForWeek(todayDate);
+  const currentWeekDuties = useMemo(
+    () =>
+      duties.filter(
+        (duty) => String(duty.effective_session_date || "") === currentWeekFriday
+      ),
+    [currentWeekFriday, duties]
+  );
+  const previousDuties = useMemo(
+    () =>
+      duties
+        .filter(
+          (duty) => String(duty.effective_session_date || "") < currentWeekFriday
+        )
+        .sort((first, second) =>
+          String(second.effective_session_date || "").localeCompare(
+            String(first.effective_session_date || "")
+          )
+        ),
+    [currentWeekFriday, duties]
+  );
+  const futureDuties = useMemo(
+    () =>
+      duties
+        .filter(
+          (duty) => String(duty.effective_session_date || "") > currentWeekFriday
+        )
+        .sort((first, second) =>
+          String(first.effective_session_date || "").localeCompare(
+            String(second.effective_session_date || "")
+          )
+        ),
+    [currentWeekFriday, duties]
+  );
+  const dutyPool =
+    dutyView === "previous"
+      ? previousDuties
+      : dutyView === "future"
+        ? futureDuties
+        : currentWeekDuties;
+  const dutyDates = Array.from(
+    new Set(dutyPool.map((duty) => String(duty.effective_session_date || "")))
+  );
+  const activeDutyDate =
+    dutyView === "current"
+      ? currentWeekFriday
+      : dutyDates.includes(selectedDutyDate)
+        ? selectedDutyDate
+        : dutyDates[0] || "";
+  const visibleDuties =
+    dutyView === "current"
+      ? currentWeekDuties
+      : dutyPool.filter(
+          (duty) => String(duty.effective_session_date || "") === activeDutyDate
+        );
   const dutySessionType = getFridayTutorialSessionTypeForDate(
     tutorialSettings,
     dutyForm.session_date,
@@ -211,6 +292,17 @@ export default function FridayAt6Page() {
   useEffect(() => {
     loadPageData();
   }, []);
+
+  useEffect(() => {
+    if (dutyView === "current") {
+      setSelectedDutyDate(currentWeekFriday);
+      return;
+    }
+
+    if (!dutyDates.includes(selectedDutyDate)) {
+      setSelectedDutyDate(dutyDates[0] || "");
+    }
+  }, [currentWeekFriday, dutyDates, dutyView, selectedDutyDate]);
 
   useEffect(() => {
     let cancelled = false;
@@ -321,6 +413,23 @@ export default function FridayAt6Page() {
   function resetDutyForm() {
     setDutyForm(emptyDutyForm());
     setEditingDutyId("");
+  }
+
+  function selectDutyView(nextView: DutyView) {
+    const nextPool =
+      nextView === "previous"
+        ? previousDuties
+        : nextView === "future"
+          ? futureDuties
+          : currentWeekDuties;
+    const nextDates = Array.from(
+      new Set(nextPool.map((duty) => String(duty.effective_session_date || "")))
+    );
+
+    setDutyView(nextView);
+    setSelectedDutyDate(
+      nextView === "current" ? currentWeekFriday : nextDates[0] || ""
+    );
   }
 
   function editExamSession(item: any) {
@@ -740,11 +849,98 @@ export default function FridayAt6Page() {
             </div>
           </form>
 
+          <div
+            style={{
+              display: "flex",
+              alignItems: "flex-end",
+              justifyContent: "space-between",
+              gap: "16px",
+              flexWrap: "wrap",
+              margin: "6px 0 18px",
+              padding: "14px 16px",
+              border: "1px solid var(--ss-border)",
+              borderRadius: "12px",
+              background: "var(--ss-blue-light)",
+            }}
+          >
+            <div>
+              <strong style={{ color: "var(--ss-blue-dark)" }}>
+                Friday Tutorial duties
+              </strong>
+              <p style={{ margin: "4px 0 0", color: "#5d6b7d", fontSize: "14px" }}>
+                Current week: {formatDate(currentWeekFriday)}. Choose another
+                view to access previous or future duties.
+              </p>
+            </div>
+            <div
+              style={{
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                flexWrap: "wrap",
+                justifyContent: "flex-end",
+              }}
+            >
+              {(
+                [
+                  ["current", "Current week"],
+                  ["previous", "Previous duties"],
+                  ["future", "Future duties"],
+                ] as [DutyView, string][]
+              ).map(([view, label]) => {
+                const count =
+                  view === "current"
+                    ? currentWeekDuties.length
+                    : view === "previous"
+                      ? previousDuties.length
+                      : futureDuties.length;
+                const isActive = dutyView === view;
+
+                return (
+                  <button
+                    key={view}
+                    type="button"
+                    onClick={() => selectDutyView(view)}
+                    disabled={count === 0}
+                    style={{
+                      ...primaryButtonStyle,
+                      background: isActive ? "var(--ss-blue)" : "#ffffff",
+                      color: isActive ? "#ffffff" : "var(--ss-blue-dark)",
+                      border: "1px solid var(--ss-border)",
+                      opacity: count === 0 ? 0.55 : 1,
+                      cursor: count === 0 ? "not-allowed" : "pointer",
+                    }}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+              {dutyView !== "current" && dutyDates.length > 0 && (
+                <select
+                  aria-label={
+                    dutyView === "previous"
+                      ? "Previous Friday duty"
+                      : "Future Friday duty"
+                  }
+                  value={activeDutyDate}
+                  onChange={(event) => setSelectedDutyDate(event.target.value)}
+                  style={{ ...inputStyle, width: "260px" }}
+                >
+                  {dutyDates.map((date) => (
+                    <option key={date} value={date}>
+                      {formatDate(date)}
+                    </option>
+                  ))}
+                </select>
+              )}
+            </div>
+          </div>
+
           {loading ? (
             <p className="friday-six-general-empty">Loading duties...</p>
-          ) : duties.length === 0 ? (
+          ) : visibleDuties.length === 0 ? (
             <p className="friday-six-general-empty">
-              No Friday @ 6 duties have been planned yet.
+              No Friday @ 6 duties are available for this view.
             </p>
           ) : (
             <div className="friday-weekly-table-scroll friday-six-general-register-scroll">
@@ -775,7 +971,7 @@ export default function FridayAt6Page() {
                   </tr>
                 </thead>
                 <tbody>
-                  {duties.map((duty) => {
+                  {visibleDuties.map((duty) => {
                     const sessionType = getFridayTutorialSessionTypeForDate(
                       tutorialSettings,
                       duty.effective_session_date,
