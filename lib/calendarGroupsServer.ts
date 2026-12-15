@@ -61,18 +61,24 @@ function displayTutorialLabel(value: unknown) {
     .trim();
 }
 
+function appendGeneralDutyTeacher(label: string, teacherName: unknown) {
+  const name = String(teacherName || "").trim();
+  return name ? `${label} — ${name}` : label;
+}
+
 function getFridayTutorialCalendarItems(row: {
   id: string;
   tutorial_group?: string | null;
   start_time?: string | null;
   end_time?: string | null;
+  general_teacher_name?: string | null;
 }) {
   const label = displayTutorialLabel(row.tutorial_group);
   if (!isB1FridayTutorialSession(row.tutorial_group)) {
     return [
       {
         id: String(row.id),
-        label,
+        label: appendGeneralDutyTeacher(label, row.general_teacher_name),
         start_time: row.start_time || null,
         end_time: row.end_time || null,
       },
@@ -90,7 +96,10 @@ function getFridayTutorialCalendarItems(row: {
     },
     {
       id: `${row.id}-general`,
-      label: "General Tutorial — Junior 4–Teens 1",
+      label: appendGeneralDutyTeacher(
+        "General Tutorial — Junior 4–Teens 1",
+        row.general_teacher_name
+      ),
       start_time: generalWindow.start_time,
       end_time: generalWindow.end_time,
     },
@@ -104,6 +113,7 @@ export function selectUpcomingFridayTutorialGroup(
     tutorial_group?: string | null;
     start_time?: string | null;
     end_time?: string | null;
+    general_teacher_name?: string | null;
   }[],
   today: string,
   nowMinutes = madridMinutes()
@@ -149,6 +159,7 @@ export function selectUpcomingFridayAt6Group(
     effective_session_date: string;
     tutorial_group?: string | null;
     b1_teacher_id?: string | null;
+    teacher_name?: string | null;
     note?: string | null;
   }[],
   today: string,
@@ -200,7 +211,10 @@ export function selectUpcomingFridayAt6Group(
   const items = [
     {
       id: `${duty.id}-general`,
-      label: `${FRIDAY_AT_6_DUTY_LABELS[FRIDAY_AT_6_DUTY_TYPES.GENERAL]} — ${getFridayAt6ResponsibilityLevelLabels(group, [FRIDAY_AT_6_DUTY_TYPES.GENERAL]).join(", ") || "scheduled classes"}`,
+      label: appendGeneralDutyTeacher(
+        `${FRIDAY_AT_6_DUTY_LABELS[FRIDAY_AT_6_DUTY_TYPES.GENERAL]} — ${getFridayAt6ResponsibilityLevelLabels(group, [FRIDAY_AT_6_DUTY_TYPES.GENERAL]).join(", ") || "scheduled classes"}`,
+        duty.teacher_name
+      ),
       start_time: "18:00",
       end_time: "19:00",
     },
@@ -263,7 +277,25 @@ export async function loadUpcomingCalendarGroups(today = getMadridSchoolDate()) 
   if (activityResult.error) throw activityResult.error;
   if (yearResult.error) throw yearResult.error;
 
-  const tutorial = selectUpcomingFridayTutorialGroup(tutorialResult.data || [], today);
+  const dutyTeacherIds = [
+    ...(dutyResult.data || []).map((row) => row.teacher_id),
+    ...(dutyResult.data || []).map((row) => row.b1_teacher_id),
+  ].filter((id): id is string => Boolean(id));
+  const { data: dutyTeachers, error: dutyTeachersError } = dutyTeacherIds.length
+    ? await supabaseAdmin
+        .from("profiles")
+        .select("id, first_name, last_name")
+        .in("id", [...new Set(dutyTeacherIds)])
+    : { data: [], error: null };
+  if (dutyTeachersError) throw dutyTeachersError;
+
+  const dutyTeacherNames = new Map(
+    (dutyTeachers || []).map((profile) => [
+      String(profile.id),
+      `${profile.first_name || ""} ${profile.last_name || ""}`.trim(),
+    ])
+  );
+
   const rotation = await loadFridayTutorialRotationContext();
   const effectiveDuties = rotation.settings
     ? assignEffectiveFridayTutorialDutyDates(
@@ -274,6 +306,7 @@ export async function loadUpcomingCalendarGroups(today = getMadridSchoolDate()) 
     : [];
   const dutiesWithGroups = effectiveDuties.map((duty) => ({
     ...duty,
+    teacher_name: dutyTeacherNames.get(String(duty.teacher_id || "")) || null,
     tutorial_group: rotation.settings
       ? getFridayTutorialSessionTypeForDate(
           rotation.settings,
@@ -282,6 +315,15 @@ export async function loadUpcomingCalendarGroups(today = getMadridSchoolDate()) 
         )
       : null,
   }));
+  const dutyByEffectiveDate = new Map(
+    dutiesWithGroups.map((duty) => [String(duty.effective_session_date), duty])
+  );
+  const tutorialRows = (tutorialResult.data || []).map((row) => ({
+    ...row,
+    general_teacher_name:
+      dutyByEffectiveDate.get(String(row.session_date))?.teacher_name || null,
+  }));
+  const tutorial = selectUpcomingFridayTutorialGroup(tutorialRows, today);
   const fridayAt6 = selectUpcomingFridayAt6Group(
     dutiesWithGroups,
     today,

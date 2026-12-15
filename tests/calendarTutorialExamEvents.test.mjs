@@ -137,7 +137,8 @@ test("B1 duty calendar items use 17:00–18:00 while general duty remains 18:00�
 test("School Calendar splits B1 rotation entries into B1 and General time windows", () => {
   assert.match(groups, /getFridayTutorialCalendarItems/);
   assert.match(groups, /label: "B1 Tutorial"/);
-  assert.match(groups, /label: "General Tutorial — Junior 4–Teens 1"/);
+  assert.match(groups, /"General Tutorial — Junior 4–Teens 1"/);
+  assert.match(groups, /appendGeneralDutyTeacher/);
   assert.match(groups, /id: `\$\{row\.id\}-b1`/);
   assert.match(groups, /id: `\$\{row\.id\}-general`/);
   assert.match(read("lib/fridayTutorialRotation.ts"), /start_time: isB1Session \? "17:00" : "18:00"/);
