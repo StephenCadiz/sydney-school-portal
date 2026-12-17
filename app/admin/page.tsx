@@ -18,6 +18,7 @@ import { getCurrentAcademicYear } from "../../lib/academicYears";
 import { resolveCurrentStudentClass } from "../../lib/academicYearRules";
 import { type SchoolClosure } from "../../lib/schoolClosures";
 import { isRocioRestrictedAdmin } from "../../lib/adminAccess";
+import priorityStyles from "./AdminDashboardPriority.module.css";
 
 type IconName =
   | "classes"
@@ -650,7 +651,7 @@ export default function AdminDashboard() {
         return (
           <div className="admin-dashboard-page">
         {(fridayTutorialReminder?.show || attendanceAlertCount > 0 || (restrictedAdmin === false && unreviewedFollowUps.length > 0)) && (
-          <div className="admin-dashboard-priority-grid" aria-label="Admin attention required">
+          <div className={priorityStyles.grid} aria-label="Admin attention required">
             {fridayTutorialReminder?.show && (
               <Link
                 href={
@@ -662,38 +663,38 @@ export default function AdminDashboard() {
                       )}`
                     : "/admin/friday-tutorials"
                 }
-                className="admin-dashboard-priority-card admin-dashboard-priority-card--friday"
+                className={priorityStyles.card}
                 aria-labelledby="friday-tutorial-reminder-title"
               >
-                <span className="admin-dashboard-priority-icon" aria-hidden="true"><DashboardIcon name="calendar" size={22} /></span>
-                <span className="admin-dashboard-priority-copy">
-                  <span className="admin-dashboard-priority-label" id="friday-tutorial-reminder-title">Friday Tutorial requires completion</span>
-                  <strong className="admin-dashboard-priority-count">{fridayTutorialReminder.total_students}</strong>
-                  <span className="admin-dashboard-priority-meta">students on this week&apos;s list</span>
+                <span className={priorityStyles.icon} aria-hidden="true"><DashboardIcon name="calendar" size={22} /></span>
+                <span className={priorityStyles.copy}>
+                  <span className={priorityStyles.label} id="friday-tutorial-reminder-title">Friday Tutorial requires completion</span>
+                  <strong className={priorityStyles.count}>{fridayTutorialReminder.total_students}</strong>
+                  <span className={priorityStyles.meta}>students on this week&apos;s list</span>
                 </span>
                 <DashboardIcon name="chevron" size={18} />
               </Link>
             )}
 
             {attendanceAlertCount > 0 && (
-              <Link href="/admin/attendance" className="admin-dashboard-priority-card admin-dashboard-priority-card--attendance" aria-labelledby="attendance-alert-title">
-                <span className="admin-dashboard-priority-icon" aria-hidden="true"><DashboardIcon name="attendance" size={22} /></span>
-                <span className="admin-dashboard-priority-copy">
-                  <span className="admin-dashboard-priority-label" id="attendance-alert-title">Attendance alerts</span>
-                  <strong className="admin-dashboard-priority-count">{visibleAttendanceCount}</strong>
-                  <span className="admin-dashboard-priority-meta">issues need Admin attention</span>
+              <Link href="/admin/attendance" className={`${priorityStyles.card} ${priorityStyles.cardAttendance}`} aria-labelledby="attendance-alert-title">
+                <span className={priorityStyles.icon} aria-hidden="true"><DashboardIcon name="attendance" size={22} /></span>
+                <span className={priorityStyles.copy}>
+                  <span className={priorityStyles.label} id="attendance-alert-title">Attendance alerts</span>
+                  <strong className={priorityStyles.count}>{visibleAttendanceCount}</strong>
+                  <span className={priorityStyles.meta}>issues need Admin attention</span>
                 </span>
                 <DashboardIcon name="chevron" size={18} />
               </Link>
             )}
 
             {restrictedAdmin === false && unreviewedFollowUps.length > 0 && (
-              <Link href="/admin/follow-ups" className="admin-dashboard-priority-card admin-dashboard-priority-card--follow-ups" aria-labelledby="follow-ups-review-title">
-                <span className="admin-dashboard-priority-icon" aria-hidden="true"><DashboardIcon name="followUps" size={22} /></span>
-                <span className="admin-dashboard-priority-copy">
-                  <span className="admin-dashboard-priority-label" id="follow-ups-review-title">Follow-ups requiring review</span>
-                  <strong className="admin-dashboard-priority-count">{unreviewedFollowUps.length}</strong>
-                  <span className="admin-dashboard-priority-meta">awaiting Admin review</span>
+              <Link href="/admin/follow-ups" className={`${priorityStyles.card} ${priorityStyles.cardFollowUps}`} aria-labelledby="follow-ups-review-title">
+                <span className={priorityStyles.icon} aria-hidden="true"><DashboardIcon name="followUps" size={22} /></span>
+                <span className={priorityStyles.copy}>
+                  <span className={priorityStyles.label} id="follow-ups-review-title">Follow-ups requiring review</span>
+                  <strong className={priorityStyles.count}>{unreviewedFollowUps.length}</strong>
+                  <span className={priorityStyles.meta}>awaiting Admin review</span>
                 </span>
                 <DashboardIcon name="chevron" size={18} />
               </Link>

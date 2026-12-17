@@ -1,0 +1,182 @@
+.grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-bottom: 24px;
+}
+
+.card {
+  --priority-accent: var(--ss-blue, #2f7db8);
+  --priority-glow: rgba(47, 125, 184, 0.15);
+  --priority-tint: rgba(47, 125, 184, 0.12);
+  --priority-border: rgba(47, 125, 184, 0.2);
+  --priority-focus: rgba(47, 125, 184, 0.35);
+  align-items: center;
+  -webkit-backdrop-filter: blur(18px) saturate(135%);
+  backdrop-filter: blur(18px) saturate(135%);
+  background:
+    radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.9), transparent 46%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.84), rgba(231, 243, 252, 0.66));
+  border: 1px solid rgba(255, 255, 255, 0.88);
+  border-radius: 20px;
+  box-shadow:
+    0 16px 32px rgba(31, 60, 136, 0.1),
+    inset 0 1px 0 rgba(255, 255, 255, 0.92),
+    inset 0 -1px 0 rgba(47, 125, 184, 0.1);
+  color: var(--ss-blue-dark);
+  display: grid;
+  gap: 12px;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  isolation: isolate;
+  min-height: 168px;
+  overflow: hidden;
+  padding: 18px;
+  position: relative;
+  text-decoration: none;
+  transition: box-shadow 0.25s ease, transform 0.25s ease;
+}
+
+.card::before,
+.card::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+}
+
+.card::before {
+  background: radial-gradient(circle, var(--priority-glow), transparent 68%);
+  height: 220px;
+  right: -70px;
+  top: -110px;
+  width: 220px;
+  z-index: -1;
+}
+
+.card::after {
+  animation: glass-sweep 5.2s ease-in-out infinite;
+  background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.05) 38%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0.05) 62%, transparent 100%);
+  height: 180%;
+  left: -42%;
+  top: -40%;
+  transform: translateX(-110%) rotate(9deg);
+  width: 34%;
+  z-index: 1;
+}
+
+.card:hover,
+.card:focus-visible {
+  box-shadow:
+    0 20px 38px rgba(31, 60, 136, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.96),
+    inset 0 -1px 0 var(--priority-border);
+  transform: translateY(-3px);
+}
+
+.card:focus-visible {
+  outline: 3px solid var(--priority-focus);
+  outline-offset: 3px;
+}
+
+.cardAttendance {
+  --priority-accent: #b83a36;
+  --priority-glow: rgba(184, 58, 54, 0.15);
+  --priority-tint: rgba(184, 58, 54, 0.12);
+  --priority-border: rgba(184, 58, 54, 0.22);
+  --priority-focus: rgba(184, 58, 54, 0.35);
+}
+
+.cardFollowUps {
+  --priority-accent: #b54708;
+  --priority-glow: rgba(181, 71, 8, 0.15);
+  --priority-tint: rgba(181, 71, 8, 0.12);
+  --priority-border: rgba(181, 71, 8, 0.22);
+  --priority-focus: rgba(181, 71, 8, 0.35);
+}
+
+.icon {
+  align-items: center;
+  background: var(--priority-tint);
+  border: 1px solid var(--priority-border);
+  border-radius: 14px;
+  color: var(--priority-accent);
+  display: inline-flex;
+  height: 46px;
+  justify-content: center;
+  width: 46px;
+}
+
+.copy {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.label {
+  color: var(--ss-blue-dark);
+  font-size: 0.78rem;
+  font-weight: 850;
+  letter-spacing: 0.02em;
+  line-height: 1.25;
+}
+
+.count {
+  animation: count-pulse 4.8s ease-in-out infinite;
+  color: var(--priority-accent);
+  font-size: clamp(2.25rem, 3.8vw, 3.25rem);
+  font-weight: 900;
+  letter-spacing: -0.07em;
+  line-height: 0.95;
+}
+
+.meta {
+  color: #60738b;
+  font-size: 0.74rem;
+  line-height: 1.25;
+}
+
+.card > svg {
+  color: var(--priority-accent);
+  position: relative;
+  z-index: 2;
+}
+
+@keyframes glass-sweep {
+  0%, 62% { transform: translateX(-110%) rotate(9deg); }
+  84%, 100% { transform: translateX(410%) rotate(9deg); }
+}
+
+@keyframes count-pulse {
+  0%, 72%, 100% { transform: scale(1); }
+  82% { transform: scale(1.045); }
+  90% { transform: scale(1); }
+}
+
+@media (max-width: 920px) {
+  .card {
+    gap: 9px;
+    min-height: 150px;
+    padding: 14px;
+  }
+
+  .icon {
+    border-radius: 12px;
+    height: 40px;
+    width: 40px;
+  }
+
+  .label { font-size: 0.72rem; }
+  .meta { font-size: 0.68rem; }
+}
+
+@media (max-width: 700px) {
+  .grid { grid-template-columns: 1fr; }
+  .card { min-height: 126px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card::after { animation: none; }
+  .count { animation: none; }
+  .card { transition: none; }
+}
