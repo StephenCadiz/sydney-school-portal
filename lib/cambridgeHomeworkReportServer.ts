@@ -83,11 +83,21 @@ export function hasGradedHomeworkResult(result: unknown) {
   return Number.isFinite(Number(percentage));
 }
 
-export function getHomeworkCutoffDate(skill: string, dueDate: string | null | undefined) {
-  const normalized = normalizeHomeworkSkill(skill);
+/**
+ * The report displays the homework's own cut-off date. Writing gets a hidden
+ * seven-day marking window after that date; it must not change the date shown
+ * for the task or be applied to another task.
+ */
+export function getHomeworkCutoffDate(_skill: string, dueDate: string | null | undefined) {
   const due = String(dueDate || "").slice(0, 10);
-  if (!due) return "";
-  return normalized === "writing" ? addCalendarDays(due, 7) : due;
+  return due;
+}
+
+export function getHomeworkMarkingDeadline(skill: string, dueDate: string | null | undefined) {
+  const cutoff = getHomeworkCutoffDate(skill, dueDate);
+  return normalizeHomeworkSkill(skill) === "writing"
+    ? addCalendarDays(cutoff, 7)
+    : cutoff;
 }
 
 export function isHomeworkOutstanding(
@@ -96,8 +106,8 @@ export function isHomeworkOutstanding(
   today: string,
   result: unknown
 ) {
-  const cutoff = getHomeworkCutoffDate(skill, dueDate);
-  return Boolean(cutoff && cutoff < today && !hasGradedHomeworkResult(result));
+  const markingDeadline = getHomeworkMarkingDeadline(skill, dueDate);
+  return Boolean(markingDeadline && markingDeadline < today && !hasGradedHomeworkResult(result));
 }
 
 function displayName(profile: any, fallback = "Unknown") {

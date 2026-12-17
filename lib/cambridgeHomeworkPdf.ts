@@ -152,7 +152,7 @@ export async function generateCambridgeHomeworkPdf(report: CambridgeHomeworkRepo
 
   page.drawText("Outstanding homework by current Cambridge class", { x: MARGIN, y, size: 10, font: regular, color: MUTED });
   y -= 18;
-  page.drawText(`${report.totals.outstanding_items} outstanding item${report.totals.outstanding_items === 1 ? "" : "s"} · Writing cut-offs include the seven-day marking grace period`, { x: MARGIN, y, size: 8.5, font: regular, color: MUTED });
+  page.drawText(`${report.totals.outstanding_items} outstanding item${report.totals.outstanding_items === 1 ? "" : "s"} · Writing tasks are held for seven days after their cut-off before appearing`, { x: MARGIN, y, size: 8.5, font: regular, color: MUTED });
   y -= 28;
 
   for (const [teacherIndex, teacher] of report.teachers.entries()) {

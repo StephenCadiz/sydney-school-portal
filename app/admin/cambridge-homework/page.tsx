@@ -96,7 +96,7 @@ export default function CambridgeHomeworkReportPage() {
 
         <section className="cambridge-homework-note">
           <strong>How this report works</strong>
-          <span>Only homework past its cut-off is listed when it has no recorded grade. Writing homework receives an additional seven calendar days for marking.</span>
+          <span>Only homework past its own cut-off is listed when it has no recorded grade. Writing tasks stay hidden during the seven-calendar-day marking grace period, while the report keeps the original cut-off date for each task.</span>
           {report && <small>Generated {formatDate(report.report_date)} · Includes classes with no outstanding homework.</small>}
         </section>
 
