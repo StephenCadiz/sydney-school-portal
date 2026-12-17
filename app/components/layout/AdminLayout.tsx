@@ -566,6 +566,7 @@ export default function AdminLayout({
       items: [
         { name: "Exam Bank", href: "/admin/exam-bank", icon: "clipboard", section: "Cambridge assessment" },
         { name: "Assigned Exams", href: "/admin/exam-bank/assignments", icon: "book", section: "Cambridge assessment" },
+        { name: "Cambridge Homework", href: "/admin/cambridge-homework", icon: "book", section: "Cambridge assessment" },
         { name: "Mock Results Review", href: "/admin/mock-results", icon: "clipboardCheck", section: "Results and planning" },
         { name: "Course Planning", href: "/admin/course-planning", icon: "calendarCheck", section: "Results and planning" },
         { name: "Class Exams", href: "/admin/class-exams", icon: "clipboard", section: "Young Learner exams" },

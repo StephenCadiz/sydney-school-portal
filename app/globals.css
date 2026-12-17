@@ -31876,6 +31876,55 @@ html[data-pwa-viewport-locked] body {
 .display-progress-dots button.is-active { width: 22px; border-radius: 99px; background: var(--display-blue); }
 .display-presentation button:focus-visible { outline: 3px solid rgba(47,125,184,.38); outline-offset: 3px; }
 .admin-nav-display-link { color: #d9f3ff; }
+.cambridge-homework-page { max-width: 1480px; margin: 0 auto; color: #172b4d; }
+.cambridge-homework-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; margin-bottom: 22px; }
+.cambridge-homework-kicker { margin: 0 0 7px; color: #2f7db8; font-size: 13px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+.cambridge-homework-header h1 { margin: 0 0 7px; color: #17366f; font-size: 30px; line-height: 1.15; }
+.cambridge-homework-header p:not(.cambridge-homework-kicker) { margin: 0; color: #5f6b7a; font-size: 15px; }
+.cambridge-homework-actions { display: flex; gap: 10px; flex-wrap: wrap; }
+.cambridge-homework-button { display: inline-flex; min-height: 42px; align-items: center; justify-content: center; border: 1px solid #2454a4; border-radius: 9px; background: #2454a4; color: #fff; padding: 9px 16px; font: inherit; font-size: 14px; font-weight: 800; cursor: pointer; }
+.cambridge-homework-button.is-secondary { border-color: #c7d3e3; background: #fff; color: #24446f; }
+.cambridge-homework-button:disabled { cursor: wait; opacity: .6; }
+.cambridge-homework-note { display: grid; gap: 5px; margin-bottom: 18px; padding: 16px 18px; border: 1px solid #c8d9ec; border-left: 4px solid #2f7db8; border-radius: 12px; background: linear-gradient(110deg, #f1f8fe, #fff); color: #4a5d75; font-size: 14px; }
+.cambridge-homework-note strong { color: #173f82; font-size: 15px; }
+.cambridge-homework-note small { color: #718198; }
+.cambridge-homework-alert { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 16px; padding: 12px 14px; border: 1px solid #efc7c7; border-radius: 9px; background: #fff3f3; color: #842727; font-size: 14px; }
+.cambridge-homework-alert button { border: 0; background: transparent; color: inherit; font: inherit; font-weight: 800; text-decoration: underline; cursor: pointer; }
+.cambridge-homework-loading, .cambridge-homework-empty--large { padding: 38px; border: 1px solid #d6e2ef; border-radius: 14px; background: #fff; color: #64748b; text-align: center; }
+.cambridge-homework-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; margin-bottom: 22px; }
+.cambridge-homework-summary div { display: grid; gap: 4px; padding: 15px 17px; border: 1px solid rgba(47,125,184,.17); border-radius: 13px; background: rgba(255,255,255,.82); box-shadow: 0 8px 20px rgba(27,65,112,.05); }
+.cambridge-homework-summary span { color: #65758c; font-size: 12px; font-weight: 700; }
+.cambridge-homework-summary strong { color: #173f82; font-size: 25px; line-height: 1; }
+.cambridge-homework-teachers { display: grid; gap: 18px; }
+.cambridge-homework-teacher { overflow: hidden; border: 1px solid #d5e1ee; border-radius: 16px; background: rgba(255,255,255,.88); box-shadow: 0 10px 24px rgba(27,65,112,.06); }
+.cambridge-homework-teacher-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 18px 20px; border-bottom: 1px solid #e1e9f2; background: linear-gradient(110deg, #f5faff, #fff); }
+.cambridge-homework-teacher-heading span { color: #6b7c94; font-size: 11px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+.cambridge-homework-teacher-heading h2 { margin: 3px 0 0; color: #173f82; font-size: 21px; }
+.cambridge-homework-teacher-heading > strong { color: #2f7db8; font-size: 13px; }
+.cambridge-homework-classes { display: grid; gap: 14px; padding: 16px; }
+.cambridge-homework-class { overflow: hidden; border: 1px solid #dce6f0; border-radius: 12px; background: #fff; }
+.cambridge-homework-class > header { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 15px; border-bottom: 1px solid #e4ebf3; background: #f8fbfe; }
+.cambridge-homework-class > header span:first-child { color: #2f7db8; font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }
+.cambridge-homework-class h3 { margin: 3px 0 0; color: #17366f; font-size: 17px; }
+.cambridge-homework-class-count { color: #6a7a90; font-size: 12px; font-weight: 700; white-space: nowrap; }
+.cambridge-homework-empty { padding: 20px 15px; color: #687b91; font-size: 14px; }
+.cambridge-homework-table-wrap { overflow-x: auto; }
+.cambridge-homework-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.cambridge-homework-table th, .cambridge-homework-table td { padding: 11px 14px; border-bottom: 1px solid #edf1f6; text-align: left; vertical-align: top; }
+.cambridge-homework-table th { color: #536982; background: #f8fbfe; font-size: 11px; font-weight: 850; letter-spacing: .04em; text-transform: uppercase; }
+.cambridge-homework-table td { color: #263d5d; }
+.cambridge-homework-table tbody tr:last-child td { border-bottom: 0; }
+@media (max-width: 900px) {
+  .cambridge-homework-header { flex-direction: column; }
+  .cambridge-homework-actions { width: 100%; }
+  .cambridge-homework-button { flex: 1; }
+  .cambridge-homework-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 560px) {
+  .cambridge-homework-summary { grid-template-columns: 1fr; }
+  .cambridge-homework-class > header { align-items: flex-start; flex-direction: column; }
+  .cambridge-homework-table { min-width: 620px; }
+}
 @keyframes display-slide-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
 @media (prefers-reduced-motion: reduce) {
   .display-slide,
