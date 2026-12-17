@@ -12,6 +12,7 @@ import {
   filterTeacherDashboardCalendarEvents,
   getUpcomingCalendarGroups,
   getUpcomingTeacherCalendarEvents,
+  mergeTeacherCalendarEventsWithClosures,
 } from "../../lib/teacherCalendar";
 import { supabase } from "../../lib/supabase";
 import { getCurrentAcademicYear } from "../../lib/academicYears";
@@ -419,9 +420,7 @@ export default function AdminDashboard() {
   >("");
   const [overviewError, setOverviewError] = useState(false);
   const [calendarError, setCalendarError] = useState(false);
-  const [schoolCalendarError, setSchoolCalendarError] = useState(false);
   const [calendarLoading, setCalendarLoading] = useState(true);
-  const [schoolCalendarLoading, setSchoolCalendarLoading] = useState(true);
   const [restrictedAdmin, setRestrictedAdmin] = useState<boolean | null>(null);
 
   useEffect(() => {
@@ -564,9 +563,6 @@ export default function AdminDashboard() {
         setNextSchoolClosure((payload.next_closure as SchoolClosure | null) || null);
       } catch (error) {
         console.error("Unable to load School Calendar summary:", error);
-        setSchoolCalendarError(true);
-      } finally {
-        setSchoolCalendarLoading(false);
       }
 
       try {
@@ -638,9 +634,9 @@ export default function AdminDashboard() {
     loadDashboard();
   }, []);
 
-  const dashboardCalendarEvents = filterTeacherDashboardCalendarEvents(
-    calendarEvents,
-    schoolClosures
+  const dashboardCalendarEvents = mergeTeacherCalendarEventsWithClosures(
+    filterTeacherDashboardCalendarEvents(calendarEvents, schoolClosures),
+    nextSchoolClosure ? [nextSchoolClosure] : []
   );
   return (
     <AdminLayout>
@@ -804,35 +800,6 @@ export default function AdminDashboard() {
             </div>
           </section>
         )}
-
-        <section className="admin-dashboard-school-calendar" aria-labelledby="dashboard-school-calendar-title">
-          <div className="admin-dashboard-school-calendar-icon" aria-hidden="true">
-            <DashboardIcon name="calendar" size={22} />
-          </div>
-          <div className="admin-dashboard-school-calendar-copy">
-            <span>Next School Closure</span>
-            <h2 id="dashboard-school-calendar-title">
-              {schoolCalendarLoading
-                ? "Loading School Calendar…"
-                : schoolCalendarError
-                ? "School Calendar unavailable"
-                : nextSchoolClosure?.name || "No upcoming closures"}
-            </h2>
-            {nextSchoolClosure && !schoolCalendarLoading && !schoolCalendarError && (
-              <p>
-                {nextSchoolClosure.start_date === nextSchoolClosure.end_date
-                  ? formatDate(nextSchoolClosure.start_date)
-                  : `${formatDate(nextSchoolClosure.start_date)} – ${formatDate(nextSchoolClosure.end_date)}`}
-              </p>
-            )}
-          </div>
-          {restrictedAdmin === false && (
-            <Link href="/admin/school-calendar" className="admin-dashboard-secondary-link">
-              Manage School Calendar
-              <DashboardIcon name="chevron" size={16} />
-            </Link>
-          )}
-        </section>
 
         <section className="admin-dashboard-main-grid">
           <div className="admin-dashboard-card admin-dashboard-calendar">
