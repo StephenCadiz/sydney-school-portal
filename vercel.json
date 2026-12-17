@@ -3,6 +3,10 @@
     {
       "path": "/api/cron/student-push-queue",
       "schedule": "0 9 * * *"
+    },
+    {
+      "path": "/api/cron/cambridge-homework-reminders",
+      "schedule": "0 17,18 * * 5"
     }
   ]
 }

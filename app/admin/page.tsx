@@ -637,7 +637,6 @@ export default function AdminDashboard() {
     loadDashboard();
   }, []);
 
-  const latestFollowUps = unreviewedFollowUps.slice(0, 3);
   const dashboardCalendarEvents = filterTeacherDashboardCalendarEvents(
     calendarEvents,
     schoolClosures
@@ -650,15 +649,9 @@ export default function AdminDashboard() {
 
         return (
           <div className="admin-dashboard-page">
-        {fridayTutorialReminder?.show && (
-          <section className="admin-dashboard-alert-card admin-dashboard-friday-tutorial-alert" aria-labelledby="friday-tutorial-reminder-title">
-            <div className="admin-dashboard-alert-header">
-              <div>
-                <h2 id="friday-tutorial-reminder-title">Friday Tutorial list requires completion</h2>
-                <p>
-                  Complete WhatsApp status and parent confirmation for all {fridayTutorialReminder.total_students} student{fridayTutorialReminder.total_students === 1 ? "" : "s"} on the {fridayTutorialReminder.session_date} weekly list. Teacher material is required when parents confirm.
-                </p>
-              </div>
+        {(fridayTutorialReminder?.show || attendanceAlertCount > 0 || (restrictedAdmin === false && unreviewedFollowUps.length > 0)) && (
+          <div className="admin-dashboard-priority-grid" aria-label="Admin attention required">
+            {fridayTutorialReminder?.show && (
               <Link
                 href={
                   fridayTutorialReminder.session_date
@@ -669,13 +662,43 @@ export default function AdminDashboard() {
                       )}`
                     : "/admin/friday-tutorials"
                 }
-                className="admin-dashboard-button"
+                className="admin-dashboard-priority-card admin-dashboard-priority-card--friday"
+                aria-labelledby="friday-tutorial-reminder-title"
               >
-                Open Friday Tutorials
-                <DashboardIcon name="chevron" size={16} />
+                <span className="admin-dashboard-priority-icon" aria-hidden="true"><DashboardIcon name="calendar" size={22} /></span>
+                <span className="admin-dashboard-priority-copy">
+                  <span className="admin-dashboard-priority-label" id="friday-tutorial-reminder-title">Friday Tutorial requires completion</span>
+                  <strong className="admin-dashboard-priority-count">{fridayTutorialReminder.total_students}</strong>
+                  <span className="admin-dashboard-priority-meta">students on this week&apos;s list</span>
+                </span>
+                <DashboardIcon name="chevron" size={18} />
               </Link>
-            </div>
-          </section>
+            )}
+
+            {attendanceAlertCount > 0 && (
+              <Link href="/admin/attendance" className="admin-dashboard-priority-card admin-dashboard-priority-card--attendance" aria-labelledby="attendance-alert-title">
+                <span className="admin-dashboard-priority-icon" aria-hidden="true"><DashboardIcon name="attendance" size={22} /></span>
+                <span className="admin-dashboard-priority-copy">
+                  <span className="admin-dashboard-priority-label" id="attendance-alert-title">Attendance alerts</span>
+                  <strong className="admin-dashboard-priority-count">{visibleAttendanceCount}</strong>
+                  <span className="admin-dashboard-priority-meta">issues need Admin attention</span>
+                </span>
+                <DashboardIcon name="chevron" size={18} />
+              </Link>
+            )}
+
+            {restrictedAdmin === false && unreviewedFollowUps.length > 0 && (
+              <Link href="/admin/follow-ups" className="admin-dashboard-priority-card admin-dashboard-priority-card--follow-ups" aria-labelledby="follow-ups-review-title">
+                <span className="admin-dashboard-priority-icon" aria-hidden="true"><DashboardIcon name="followUps" size={22} /></span>
+                <span className="admin-dashboard-priority-copy">
+                  <span className="admin-dashboard-priority-label" id="follow-ups-review-title">Follow-ups requiring review</span>
+                  <strong className="admin-dashboard-priority-count">{unreviewedFollowUps.length}</strong>
+                  <span className="admin-dashboard-priority-meta">awaiting Admin review</span>
+                </span>
+                <DashboardIcon name="chevron" size={18} />
+              </Link>
+            )}
+          </div>
         )}
         {restrictedAdmin === false && mockResultsAwaitingReview > 0 && (
           <section className="admin-dashboard-alert-card admin-dashboard-mock-review-alert">
@@ -691,29 +714,6 @@ export default function AdminDashboard() {
 
               <Link href="/admin/mock-results" className="admin-dashboard-button">
                 Review Mock Results
-                <DashboardIcon name="chevron" size={16} />
-              </Link>
-            </div>
-          </section>
-        )}
-
-        {attendanceAlertCount > 0 && (
-          <section className="admin-dashboard-alert-card admin-dashboard-attendance-alert">
-            <div className="admin-dashboard-alert-header">
-              <div>
-                <div className="admin-dashboard-attendance-alert-title">
-                  <DashboardIcon name="attendance" size={21} />
-                  <h2>Attendance Alerts</h2>
-                  <span aria-hidden="true">{visibleAttendanceCount}</span>
-                </div>
-                <p>
-                  {attendanceAlertCount} attendance issue
-                  {attendanceAlertCount === 1 ? " requires" : "s require"} Admin attention.
-                </p>
-              </div>
-
-              <Link href="/admin/attendance" className="admin-dashboard-button">
-                Review Attendance
                 <DashboardIcon name="chevron" size={16} />
               </Link>
             </div>
@@ -760,45 +760,6 @@ export default function AdminDashboard() {
             endpoint="/api/admin/staff-time/self"
             hideWhenUnavailable
           />
-        )}
-
-        {restrictedAdmin === false && unreviewedFollowUps.length > 0 && (
-          <section className="admin-dashboard-alert-card">
-            <div className="admin-dashboard-alert-header">
-              <div>
-                <h2>Follow Ups Requiring Review</h2>
-                <p>
-                  {unreviewedFollowUps.length} new follow-up
-                  {unreviewedFollowUps.length === 1 ? "" : "s"} need admin
-                  attention.
-                </p>
-              </div>
-
-              <Link href="/admin/follow-ups" className="admin-dashboard-button">
-                Open Follow Ups
-                <DashboardIcon name="chevron" size={16} />
-              </Link>
-            </div>
-
-            <div className="admin-dashboard-follow-up-list">
-              {latestFollowUps.map((item) => (
-                <div key={item.id} className="admin-dashboard-follow-up-item">
-                  <strong>{item.title || "Follow up"}</strong>
-
-                  <div>
-                    {item.student_name || "Unknown student"} ·{" "}
-                    {item.teacher_name || "Unknown teacher"}
-                    {item.created_at && (
-                      <>
-                        {" "}
-                        · {new Date(item.created_at).toLocaleDateString()}
-                      </>
-                    )}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </section>
         )}
 
         {restrictedAdmin === false && parentMeetingReminders.length > 0 && (
