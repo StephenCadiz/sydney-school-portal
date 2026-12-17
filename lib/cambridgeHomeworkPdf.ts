@@ -132,6 +132,15 @@ function drawClass(page: PDFPage, classroom: CambridgeHomeworkReportClass, y: nu
   return y - 14;
 }
 
+function estimatedClassHeight(classroom: CambridgeHomeworkReportClass) {
+  if (!classroom.students.length) return 47 + 32;
+  const itemRows = classroom.students.reduce(
+    (sum, student) => sum + Math.max(1, student.items.length),
+    0
+  );
+  return 47 + 22 + itemRows * 28 + 14;
+}
+
 export async function generateCambridgeHomeworkPdf(report: CambridgeHomeworkReport) {
   const pdf = await PDFDocument.create();
   const regular = await pdf.embedFont(StandardFonts.Helvetica);
@@ -146,16 +155,24 @@ export async function generateCambridgeHomeworkPdf(report: CambridgeHomeworkRepo
   page.drawText(`${report.totals.outstanding_items} outstanding item${report.totals.outstanding_items === 1 ? "" : "s"} · Writing cut-offs include the seven-day marking grace period`, { x: MARGIN, y, size: 8.5, font: regular, color: MUTED });
   y -= 28;
 
-  for (const teacher of report.teachers) {
-    if (y < 110) {
+  for (const [teacherIndex, teacher] of report.teachers.entries()) {
+    // Every teacher starts on a fresh page, except the first teacher when the
+    // heading and at least the first class can fit below the report summary.
+    // This prevents a teacher name from being stranded at the bottom of a page.
+    const firstClass = teacher.classes[0];
+    const teacherOpeningHeight = 35 + (firstClass ? estimatedClassHeight(firstClass) : 0);
+    if (teacherIndex > 0 || y < teacherOpeningHeight + 24) {
       page = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
       drawHeader(page, report, bold, regular, logo);
       y = PAGE_HEIGHT - 112;
     }
     y = drawTeacherHeading(page, teacher, y, bold, regular);
-    for (const classroom of teacher.classes) {
-      const requiredHeight = classroom.students.reduce((sum, student) => sum + Math.max(1, student.items.length) * 28, 0) + 85;
-      if (y < requiredHeight + 50) {
+    for (const [classIndex, classroom] of teacher.classes.entries()) {
+      const requiredHeight = estimatedClassHeight(classroom);
+      // The first class must remain with the teacher heading. If it is very
+      // long it may continue beyond the page, but the heading is never left
+      // by itself on the preceding page.
+      if (classIndex > 0 && y < requiredHeight + 50) {
         page = pdf.addPage([PAGE_WIDTH, PAGE_HEIGHT]);
         drawHeader(page, report, bold, regular, logo);
         y = PAGE_HEIGHT - 112;
