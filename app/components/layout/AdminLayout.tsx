@@ -804,14 +804,6 @@ export default function AdminLayout({
     });
   }, [openNavGroup]);
 
-  const groupAttentionCount = (group: AdminNavGroup) => {
-    if (group.key === "student-support") {
-      return attendanceAlertCount + monitoringSummary.feedbackCount + monitoringSummary.overdueCount;
-    }
-    if (group.key === "communication") return outstandingAdminMessages;
-    return 0;
-  };
-
   const hasOutstandingAdminMessages = outstandingAdminMessages > 0;
   const outstandingAccessibleLabel = hasOutstandingAdminMessages
     ? `Messages, ${outstandingAdminMessages} requiring attention`
@@ -892,11 +884,6 @@ export default function AdminLayout({
                   </span>
                   <span>{item.name}</span>
                 </span>
-                {isMessagesItem && <UnreadBadge count={outstandingAdminMessages} />}
-                {isAttendanceItem && <UnreadBadge count={attendanceAlertCount} />}
-                {item.name === "Student Monitoring" && (
-                  <UnreadBadge count={monitoringSummary.feedbackCount} />
-                )}
               </Link>
             </div>
           );
@@ -1055,7 +1042,6 @@ export default function AdminLayout({
         <nav ref={adminNavRef} className="admin-sidebar-nav" aria-label="Admin navigation">
           {adminId ? visibleMenuGroups.map((group) => {
             const isOpen = openNavGroup === group.key;
-            const attentionCount = groupAttentionCount(group);
             const isDirectGroup = group.key === "dashboard" || group.key === "display";
             const directItem = group.items[0];
 
@@ -1133,7 +1119,6 @@ export default function AdminLayout({
                         <span className="admin-nav-group-label-text">{group.label}</span>
                       </span>
                       <span className="admin-nav-group-controls">
-                        <UnreadBadge count={attentionCount} />
                         <span className="admin-nav-group-chevron" aria-hidden="true">⌄</span>
                       </span>
                     </button>

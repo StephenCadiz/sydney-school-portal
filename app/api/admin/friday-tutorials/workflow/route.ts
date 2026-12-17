@@ -91,7 +91,7 @@ async function getMondayReminder() {
   const { data: rows, error: rowsError } = await supabaseAdmin
     .from("friday_tutorial_session_students")
     .select(
-      "id, whatsapp_sent_status, parent_confirmed_status, material_received_status"
+      "id, whatsapp_sent_status, parent_confirmed_status, material_received_status, student_attended_status"
     )
     .eq("session_id", session.id);
   if (rowsError) throw rowsError;
@@ -103,7 +103,9 @@ async function getMondayReminder() {
       row.whatsapp_sent_status === "yes" &&
       (row.parent_confirmed_status === "no" ||
         (row.parent_confirmed_status === "yes" &&
-          row.material_received_status === "yes"))
+          row.material_received_status === "yes")) &&
+      (row.student_attended_status === "yes" ||
+        row.student_attended_status === "no")
   ).length;
 
   return {

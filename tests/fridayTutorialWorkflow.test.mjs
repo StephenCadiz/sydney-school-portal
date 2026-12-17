@@ -27,6 +27,8 @@ test("Reminder remains until every required weekly status is complete", () => {
   assert.match(workflowRoute, /parent_confirmed_status === "no"/);
   assert.match(workflowRoute, /parent_confirmed_status === "yes"/);
   assert.match(workflowRoute, /material_received_status === "yes"/);
+  assert.match(workflowRoute, /student_attended_status === "yes"/);
+  assert.match(workflowRoute, /student_attended_status === "no"/);
   assert.match(workflowRoute, /parent_confirmed_status === "no" \|\|/);
   assert.match(workflowRoute, /show: complete < list\.length/);
   assert.match(adminPage, /fridayTutorialReminder\?\.show/);
