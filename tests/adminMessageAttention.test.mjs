@@ -18,13 +18,21 @@ test("Admin indicator counts received, outstanding messages instead of unread me
   const end = messages.indexOf("/** @deprecated", start);
   assert.ok(start >= 0 && end > start);
   const countFunction = messages.slice(start, end);
+  const helperStart = messages.indexOf("export function countAdminOutstandingMessages");
+  const helperEnd = messages.indexOf("export async function getAdminOutstandingMessageCount", helperStart);
+  assert.ok(helperStart >= 0 && helperEnd > helperStart);
+  const countHelper = messages.slice(helperStart, helperEnd);
 
   assert.match(adminLayout, /getAdminOutstandingMessageCount/);
   assert.match(countFunction, /receiver_id\.eq\.\$\{adminId\}/);
   assert.match(countFunction, /recipient_group\.eq\.admin,receiver_id\.is\.null/);
   assert.match(countFunction, /is\("dealt_with_at", null\)/);
   assert.match(countFunction, /neq\("sender_id", adminId\)/);
-  assert.doesNotMatch(countFunction, /profiles|role.*teacher|senderIds/);
+  assert.match(countFunction, /eq\("sender_id", adminId\)/);
+  assert.match(countFunction, /conversation_id/);
+  assert.match(countFunction, /countAdminOutstandingMessages/);
+  assert.match(countHelper, /reply_to_message_id/);
+  assert.match(countHelper, /latestReplyByConversation/);
   assert.doesNotMatch(countFunction, /read_at/);
   assert.match(adminLayout, /requiring attention/);
 });

@@ -782,21 +782,64 @@ export async function getAdminInboxMessages(adminId: string) {
   return enrichMessagesWithProfile(data || [], "sender_id", "sender");
 }
 
+type AdminMessageAttentionRow = {
+  id: string;
+  sender_id?: string | null;
+  conversation_id?: string | null;
+  reply_to_message_id?: string | null;
+  created_at?: string | null;
+};
+
 /**
- * Count received Admin-inbox messages that still require attention.
+ * Count received teacher/parent messages that still require attention.
  *
- * This deliberately does not inspect read_at: opening a message is not the
- * same as marking it dealt with. The dedicated dealt_with_at field is the
- * only state that clears the Admin dashboard indicator.
+ * Opening a message does not clear the Admin dashboard indicator. A message
+ * is removed from the indicator once it has been dealt with or an Admin has
+ * replied in the same conversation. Parent-facing accounts are represented
+ * by the portal's student profile, so the sender-role filter below keeps the
+ * counter limited to teacher/parent messages rather than other Admin mail.
  */
+export function countAdminOutstandingMessages(
+  incomingMessages: AdminMessageAttentionRow[],
+  adminReplies: AdminMessageAttentionRow[]
+) {
+  const explicitlyRepliedMessageIds = new Set(
+    adminReplies
+      .map((message) => String(message.reply_to_message_id || ""))
+      .filter(Boolean)
+  );
+  const latestReplyByConversation = new Map<string, number>();
+
+  for (const reply of adminReplies) {
+    const conversationId = String(reply.conversation_id || "");
+    const replyTime = new Date(reply.created_at || 0).getTime();
+    if (!conversationId || !replyTime) continue;
+
+    const currentLatest = latestReplyByConversation.get(conversationId) || 0;
+    if (replyTime > currentLatest) {
+      latestReplyByConversation.set(conversationId, replyTime);
+    }
+  }
+
+  return incomingMessages.filter((message) => {
+    if (explicitlyRepliedMessageIds.has(String(message.id))) return false;
+
+    const conversationId = String(message.conversation_id || "");
+    const messageTime = new Date(message.created_at || 0).getTime();
+    const latestReply = latestReplyByConversation.get(conversationId) || 0;
+
+    return !conversationId || !messageTime || latestReply <= messageTime;
+  }).length;
+}
+
 export async function getAdminOutstandingMessageCount(adminId: string) {
   if (!adminId) {
     throw new Error("Unable to identify the logged-in admin.");
   }
 
-  const { count, error } = await supabase
+  const { data: incomingMessages, error } = await supabase
     .from("messages")
-    .select("id", { count: "exact", head: true })
+    .select("id, sender_id, conversation_id, reply_to_message_id, created_at")
     .or(`receiver_id.eq.${adminId},and(recipient_group.eq.admin,receiver_id.is.null)`)
     .is("admin_deleted_at", null)
     .is("dealt_with_at", null)
@@ -804,8 +847,51 @@ export async function getAdminOutstandingMessageCount(adminId: string) {
     .neq("sender_id", adminId);
 
   if (error) throw error;
+  const candidates = (incomingMessages || []) as AdminMessageAttentionRow[];
+  if (!candidates.length) return 0;
 
-  return count || 0;
+  const senderIds = Array.from(
+    new Set(candidates.map((message) => String(message.sender_id || "")).filter(Boolean))
+  );
+  const { data: senderProfiles, error: senderProfilesError } = await supabase
+    .from("profiles")
+    .select("id, role")
+    .in("id", senderIds);
+
+  if (senderProfilesError) throw senderProfilesError;
+
+  const teacherParentSenderIds = new Set(
+    (senderProfiles || [])
+      .filter((profile) => ["teacher", "parent", "student"].includes(String(profile.role || "").toLowerCase()))
+      .map((profile) => String(profile.id))
+  );
+  const teacherParentMessages = candidates.filter((message) =>
+    teacherParentSenderIds.has(String(message.sender_id || ""))
+  );
+  if (!teacherParentMessages.length) return 0;
+
+  const conversationIds = Array.from(
+    new Set(
+      teacherParentMessages
+        .map((message) => String(message.conversation_id || ""))
+        .filter(Boolean)
+    )
+  );
+  if (!conversationIds.length) return teacherParentMessages.length;
+
+  const { data: adminReplies, error: repliesError } = await supabase
+    .from("messages")
+    .select("id, sender_id, conversation_id, reply_to_message_id, created_at")
+    .eq("sender_id", adminId)
+    .in("conversation_id", conversationIds)
+    .is("admin_deleted_at", null);
+
+  if (repliesError) throw repliesError;
+
+  return countAdminOutstandingMessages(
+    teacherParentMessages,
+    (adminReplies || []) as AdminMessageAttentionRow[]
+  );
 }
 
 /** @deprecated Use getAdminOutstandingMessageCount instead. */
