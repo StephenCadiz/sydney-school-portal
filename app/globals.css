@@ -32025,6 +32025,34 @@ html[data-pwa-viewport-locked] body {
 .display-cover-slide--closing .display-brand span { color: #a9dff4; }
 .display-cover-slide--closing .display-brand span { color: var(--display-blue); }
 .display-closing-line { width: 80px; height: 5px; border-radius: 99px; background: #83d0ef; }
+.display-holiday-slide { position: relative; display: grid; flex: 1; place-items: center; overflow: hidden; isolation: isolate; padding: clamp(30px, 6vw, 96px); background: radial-gradient(circle at 16% 18%, rgba(119, 215, 241, .22), transparent 30%), radial-gradient(circle at 86% 76%, rgba(248, 223, 156, .18), transparent 28%), linear-gradient(135deg, #0d2b52 0%, #173b6b 48%, #2f7db8 100%); }
+.display-holiday-slide::before { position: absolute; z-index: -1; right: -17%; bottom: -52%; width: 72vw; height: 72vw; border: 1px solid rgba(255,255,255,.17); border-radius: 50%; content: ""; transform: rotate(-12deg); }
+.display-holiday-slide::after { position: absolute; z-index: -1; left: -18%; top: -48%; width: 62vw; height: 62vw; border: 1px solid rgba(191,232,248,.18); border-radius: 50%; content: ""; transform: rotate(18deg); }
+.display-holiday-content { position: relative; z-index: 2; display: grid; justify-items: center; gap: clamp(14px, 2.2vh, 26px); max-width: 1500px; text-align: center; }
+.display-holiday-slide .display-slide-kicker { color: #bfeaf8; }
+.display-holiday-slide h2 { max-width: 1500px; color: #fff; font-size: clamp(4.5rem, 10vw, 11rem); letter-spacing: -.055em; text-shadow: 0 14px 34px rgba(6, 28, 57, .24); }
+.display-holiday-from { color: #f8df9c !important; font-size: clamp(2rem, 4vw, 4.5rem) !important; font-weight: 780; letter-spacing: .02em; line-height: 1.05 !important; }
+.display-holiday-rule { width: clamp(90px, 12vw, 180px); height: 4px; border-radius: 999px; background: linear-gradient(90deg, #83d0ef, #f8df9c, #83d0ef); box-shadow: 0 0 24px rgba(248,223,156,.34); }
+.display-holiday-message { max-width: 850px !important; color: rgba(255,255,255,.82) !important; font-size: clamp(1.2rem, 2vw, 2rem) !important; line-height: 1.42 !important; }
+.display-holiday-content .display-brand--compact { margin-top: clamp(8px, 1.5vh, 18px); padding: 10px 16px; border: 1px solid rgba(255,255,255,.55); border-radius: 999px; background: rgba(255,255,255,.94); box-shadow: 0 16px 34px rgba(6,28,57,.2); }
+.display-holiday-content .display-brand--compact img { filter: none; }
+.display-holiday-decor { position: absolute; z-index: 1; inset: 0; overflow: hidden; pointer-events: none; }
+.display-holiday-orbit { position: absolute; border: 1px solid rgba(191,232,248,.23); border-radius: 50%; animation: display-holiday-drift 16s ease-in-out infinite alternate; }
+.display-holiday-orbit--one { top: -23%; right: 12%; width: 36vw; height: 36vw; }
+.display-holiday-orbit--two { bottom: -30%; left: 8%; width: 31vw; height: 31vw; border-color: rgba(248,223,156,.2); animation-delay: -5s; }
+.display-holiday-ornament { position: absolute; width: clamp(56px, 6vw, 105px); aspect-ratio: 1; border: 2px solid rgba(255,255,255,.55); border-radius: 50%; box-shadow: inset -10px -12px 18px rgba(6,28,57,.18), 0 14px 24px rgba(6,28,57,.16); animation: display-holiday-float 7s ease-in-out infinite; }
+.display-holiday-ornament::before { position: absolute; left: 50%; top: -34%; width: 1px; height: 32%; background: rgba(255,255,255,.55); content: ""; }
+.display-holiday-ornament::after { position: absolute; left: 50%; top: -7%; width: 24%; height: 10%; border: 1px solid rgba(255,255,255,.55); border-bottom: 0; border-radius: 50% 50% 0 0; content: ""; transform: translateX(-50%); }
+.display-holiday-ornament--one { top: 12%; left: 13%; background: radial-gradient(circle at 31% 26%, #fffbdb 0%, #f8df9c 18%, #d59b58 72%); }
+.display-holiday-ornament--two { right: 14%; top: 20%; width: clamp(44px, 4.7vw, 82px); background: radial-gradient(circle at 31% 26%, #e8fbff 0%, #83d0ef 22%, #2f7db8 74%); animation-delay: -2.2s; }
+.display-holiday-ornament--three { right: 9%; bottom: 13%; width: clamp(64px, 7vw, 118px); background: radial-gradient(circle at 31% 26%, #fff 0%, #f3b2a1 20%, #b34f5d 76%); animation-delay: -4.4s; }
+.display-holiday-star { position: absolute; color: #f8df9c; font-size: clamp(2rem, 4vw, 4.8rem); line-height: 1; text-shadow: 0 0 24px rgba(248,223,156,.5); animation: display-holiday-twinkle 4.5s ease-in-out infinite; }
+.display-holiday-star--one { left: 29%; top: 19%; }
+.display-holiday-star--two { bottom: 21%; left: 18%; color: #bfeaf8; font-size: clamp(1.5rem, 2.5vw, 3rem); animation-delay: -1.5s; }
+.display-holiday-star--three { right: 28%; bottom: 17%; animation-delay: -3s; }
+@keyframes display-holiday-drift { from { transform: translate3d(-1%, -1%, 0) rotate(-5deg); } to { transform: translate3d(2%, 2%, 0) rotate(5deg); } }
+@keyframes display-holiday-float { 0%, 100% { transform: translateY(0) rotate(-4deg); } 50% { transform: translateY(-14px) rotate(4deg); } }
+@keyframes display-holiday-twinkle { 0%, 100% { opacity: .58; transform: scale(.9); } 50% { opacity: 1; transform: scale(1.08); } }
 .display-presentation-controls { display: flex; align-items: center; justify-content: center; gap: 18px; min-height: 62px; padding: 10px 24px; border-top: 1px solid rgba(47,125,184,.14); color: #6a8299; font-size: .8rem; font-weight: 800; }
 .display-presentation-controls > button { display: grid; place-items: center; width: 34px; height: 34px; border: 1px solid #bdd8e9; border-radius: 50%; color: var(--display-blue); background: #fff; cursor: pointer; }
 .display-progress-dots { display: flex; gap: 6px; }
@@ -32088,7 +32116,10 @@ html[data-pwa-viewport-locked] body {
   .display-writing-illustration img,
   .display-writing-spark,
   .display-content-slide--writing-workshops::before,
-  .display-content-slide--writing-workshops::after { animation: none; }
+  .display-content-slide--writing-workshops::after,
+  .display-holiday-orbit,
+  .display-holiday-ornament,
+  .display-holiday-star { animation: none; }
 }
 @media (max-width: 760px) {
   .display-presentation { padding: 0; }
@@ -32105,6 +32136,10 @@ html[data-pwa-viewport-locked] body {
   .display-writing-illustration { min-height: 260px; }
   .display-writing-illustration img { width: min(100%, 420px); }
   .display-writing-spark { padding: 7px 11px; font-size: .8rem; }
+  .display-holiday-slide { padding: 28px 22px; }
+  .display-holiday-ornament--one { left: 7%; }
+  .display-holiday-ornament--two { right: 7%; }
+  .display-holiday-ornament--three { right: 4%; bottom: 8%; }
 }
 @media (max-width: 430px) {
   .display-feature-grid { grid-template-columns: 1fr; }

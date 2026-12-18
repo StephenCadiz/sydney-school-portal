@@ -36,7 +36,7 @@ type DisplayData = {
 const PORTAL_URL = "www.sydneyschoolsanfernando.com";
 const PORTAL_LINK = "https://www.sydneyschoolsanfernando.com";
 const CAMBRIDGE_LEVELS = new Set(["b1", "b2", "c1", "c2"]);
-const DISPLAY_SLIDE_COUNT = 10;
+const DISPLAY_SLIDE_COUNT = 11;
 
 const fallbackLevels = GLOBAL_LEVEL_ORDER.filter(
   (level) => level !== "Support Classes"
@@ -447,6 +447,31 @@ function DisplayPage() {
                 <SlideKicker>Welcome to the Sydney School community</SlideKicker>
                 <h2>Let’s keep learning.</h2>
                 <p>{PORTAL_URL}</p>
+              </div>
+            )}
+
+            {slideIndex === 10 && (
+              <div className="display-holiday-slide">
+                <div className="display-holiday-decor" aria-hidden="true">
+                  <span className="display-holiday-orbit display-holiday-orbit--one" />
+                  <span className="display-holiday-orbit display-holiday-orbit--two" />
+                  <span className="display-holiday-ornament display-holiday-ornament--one" />
+                  <span className="display-holiday-ornament display-holiday-ornament--two" />
+                  <span className="display-holiday-ornament display-holiday-ornament--three" />
+                  <span className="display-holiday-star display-holiday-star--one">✦</span>
+                  <span className="display-holiday-star display-holiday-star--two">✧</span>
+                  <span className="display-holiday-star display-holiday-star--three">✦</span>
+                </div>
+                <div className="display-holiday-content">
+                  <SlideKicker>Season&apos;s greetings</SlideKicker>
+                  <h2>Happy Holidays</h2>
+                  <p className="display-holiday-from">from Sydney School</p>
+                  <div className="display-holiday-rule" aria-hidden="true" />
+                  <p className="display-holiday-message">
+                    Wishing our learners, families and teachers a joyful holiday season.
+                  </p>
+                  <BrandMark compact />
+                </div>
               </div>
             )}
           </div>
