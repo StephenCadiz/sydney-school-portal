@@ -699,6 +699,7 @@ export default function AdminDashboard() {
             {restrictedAdmin !== null && (
               <TeacherWorkingDayPanel
                 endpoint="/api/admin/staff-time/self"
+                hideWhenUnavailable
                 compact
               />
             )}
