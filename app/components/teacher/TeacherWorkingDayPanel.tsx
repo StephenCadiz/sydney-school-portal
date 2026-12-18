@@ -45,9 +45,11 @@ function displayDate(value: string) {
 export default function TeacherWorkingDayPanel({
   endpoint = "/api/teacher/staff-time",
   hideWhenUnavailable = false,
+  compact = false,
 }: {
   endpoint?: string;
   hideWhenUnavailable?: boolean;
+  compact?: boolean;
 } = {}) {
   const [day, setDay] = useState<StaffTimeTeacherDay | null>(null);
   const [hidden, setHidden] = useState(false);
@@ -223,11 +225,14 @@ export default function TeacherWorkingDayPanel({
   }
 
   return (
-    <section className="staff-time-teacher-panel" aria-labelledby="working-day-title">
+      <section
+        className={`staff-time-teacher-panel${compact ? " is-admin-compact" : ""}`}
+        aria-labelledby={compact ? "admin-time-card-title" : "working-day-title"}
+      >
       <header className="staff-time-teacher-header">
         <div>
-          <span className="staff-time-eyebrow">Employment time record</span>
-          <h2 id="working-day-title">Working Day</h2>
+          <span className="staff-time-eyebrow">{compact ? "Staff time register" : "Employment time record"}</span>
+          <h2 id={compact ? "admin-time-card-title" : "working-day-title"}>{compact ? "Sign in & sign out" : "Working Day"}</h2>
           <p>{day ? displayDate(day.date) : "Today"}</p>
         </div>
         <div className={`staff-time-status-mark is-${day?.status || "not_due"}`}>
@@ -332,7 +337,7 @@ export default function TeacherWorkingDayPanel({
           ) : (
             <button type="button" className="staff-time-primary-action" disabled={busy || !mayAttemptClock} onClick={() => void clock("sign_in")}>
               <LogIn aria-hidden="true" size={20} />
-              {busy ? "Recording…" : day?.sessions.length ? "Sign In — New Session" : "Sign In"}
+              {busy ? "Recording…" : compact ? "Sign In" : day?.sessions.length ? "Sign In — New Session" : "Sign In"}
             </button>
           )}
           <button type="button" className="staff-time-secondary-action" onClick={() => setCorrectionOpen((open) => !open)} aria-expanded={correctionOpen}>

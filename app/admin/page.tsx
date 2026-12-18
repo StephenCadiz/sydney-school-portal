@@ -646,7 +646,7 @@ export default function AdminDashboard() {
 
         return (
           <div className="admin-dashboard-page">
-        {(fridayTutorialReminder?.show || attendanceAlertCount > 0 || (restrictedAdmin === false && unreviewedFollowUps.length > 0)) && (
+        {(fridayTutorialReminder?.show || attendanceAlertCount > 0 || (restrictedAdmin === false && unreviewedFollowUps.length > 0) || restrictedAdmin !== null) && (
           <div className={priorityStyles.grid} aria-label="Admin attention required">
             {fridayTutorialReminder?.show && (
               <Link
@@ -694,6 +694,14 @@ export default function AdminDashboard() {
                 </span>
                 <DashboardIcon name="chevron" size={18} />
               </Link>
+            )}
+
+            {restrictedAdmin !== null && (
+              <TeacherWorkingDayPanel
+                endpoint="/api/admin/staff-time/self"
+                hideWhenUnavailable
+                compact
+              />
             )}
           </div>
         )}
@@ -750,13 +758,6 @@ export default function AdminDashboard() {
               <Link href="/admin/student-monitoring" className="admin-dashboard-button">Review monitoring <DashboardIcon name="chevron" size={16} /></Link>
             </div>
           </section>
-        )}
-
-        {restrictedAdmin !== null && (
-          <TeacherWorkingDayPanel
-            endpoint="/api/admin/staff-time/self"
-            hideWhenUnavailable
-          />
         )}
 
         {restrictedAdmin === false && parentMeetingReminders.length > 0 && (
