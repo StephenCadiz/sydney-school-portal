@@ -662,37 +662,43 @@ export default function AdminDashboard() {
                 className={priorityStyles.card}
                 aria-labelledby="friday-tutorial-reminder-title"
               >
-                <span className={priorityStyles.icon} aria-hidden="true"><DashboardIcon name="calendar" size={22} /></span>
-                <span className={priorityStyles.copy}>
-                  <span className={priorityStyles.label} id="friday-tutorial-reminder-title">Friday Tutorial requires completion</span>
-                  <strong className={priorityStyles.count}>{fridayTutorialReminder.total_students}</strong>
-                  <span className={priorityStyles.meta}>students on this week&apos;s list</span>
+                <span className={priorityStyles.cardHeader}>
+                  <span className={priorityStyles.cardTitleRow}>
+                    <span className={priorityStyles.icon} aria-hidden="true"><DashboardIcon name="calendar" size={20} /></span>
+                    <span className={priorityStyles.label} id="friday-tutorial-reminder-title">Friday Tutorial list</span>
+                  </span>
+                  <span className={priorityStyles.cardArrow} aria-hidden="true"><DashboardIcon name="chevron" size={17} /></span>
                 </span>
-                <DashboardIcon name="chevron" size={18} />
+                <strong className={priorityStyles.count}>{fridayTutorialReminder.total_students}</strong>
+                <span className={priorityStyles.meta}>students require completion</span>
               </Link>
             )}
 
             {attendanceAlertCount > 0 && (
               <Link href="/admin/attendance" className={`${priorityStyles.card} ${priorityStyles.cardAttendance}`} aria-labelledby="attendance-alert-title">
-                <span className={priorityStyles.icon} aria-hidden="true"><DashboardIcon name="attendance" size={22} /></span>
-                <span className={priorityStyles.copy}>
-                  <span className={priorityStyles.label} id="attendance-alert-title">Attendance alerts</span>
-                  <strong className={priorityStyles.count}>{visibleAttendanceCount}</strong>
-                  <span className={priorityStyles.meta}>issues need Admin attention</span>
+                <span className={priorityStyles.cardHeader}>
+                  <span className={priorityStyles.cardTitleRow}>
+                    <span className={priorityStyles.icon} aria-hidden="true"><DashboardIcon name="attendance" size={20} /></span>
+                    <span className={priorityStyles.label} id="attendance-alert-title">Attendance alerts</span>
+                  </span>
+                  <span className={priorityStyles.cardArrow} aria-hidden="true"><DashboardIcon name="chevron" size={17} /></span>
                 </span>
-                <DashboardIcon name="chevron" size={18} />
+                <strong className={priorityStyles.count}>{visibleAttendanceCount}</strong>
+                <span className={priorityStyles.meta}>issues need Admin attention</span>
               </Link>
             )}
 
             {restrictedAdmin === false && unreviewedFollowUps.length > 0 && (
               <Link href="/admin/follow-ups" className={`${priorityStyles.card} ${priorityStyles.cardFollowUps}`} aria-labelledby="follow-ups-review-title">
-                <span className={priorityStyles.icon} aria-hidden="true"><DashboardIcon name="followUps" size={22} /></span>
-                <span className={priorityStyles.copy}>
-                  <span className={priorityStyles.label} id="follow-ups-review-title">Follow-ups requiring review</span>
-                  <strong className={priorityStyles.count}>{unreviewedFollowUps.length}</strong>
-                  <span className={priorityStyles.meta}>awaiting Admin review</span>
+                <span className={priorityStyles.cardHeader}>
+                  <span className={priorityStyles.cardTitleRow}>
+                    <span className={priorityStyles.icon} aria-hidden="true"><DashboardIcon name="followUps" size={20} /></span>
+                    <span className={priorityStyles.label} id="follow-ups-review-title">Follow-ups requiring review</span>
+                  </span>
+                  <span className={priorityStyles.cardArrow} aria-hidden="true"><DashboardIcon name="chevron" size={17} /></span>
                 </span>
-                <DashboardIcon name="chevron" size={18} />
+                <strong className={priorityStyles.count}>{unreviewedFollowUps.length}</strong>
+                <span className={priorityStyles.meta}>awaiting Admin review</span>
               </Link>
             )}
 

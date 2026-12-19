@@ -499,7 +499,7 @@
 }
 
 /* Compact staff clock card used in the Admin attention row. */
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact {
   --compact-time-accent: var(--ss-blue, #2f7db8);
   --compact-time-glow: rgba(47, 125, 184, 0.15);
   -webkit-backdrop-filter: blur(18px) saturate(135%);
@@ -508,27 +508,31 @@
     radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.9), transparent 46%),
     linear-gradient(135deg, rgba(255, 255, 255, 0.84), rgba(231, 243, 252, 0.66));
   border: 1px solid rgba(255, 255, 255, 0.88);
-  border-radius: 20px;
+  border-radius: 18px;
   box-shadow:
     0 16px 32px rgba(31, 60, 136, 0.1),
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
     inset 0 -1px 0 rgba(47, 125, 184, 0.1);
   color: var(--ss-blue-dark);
   isolation: isolate;
-  min-height: 168px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  min-height: 142px;
+  min-width: 0;
   overflow: hidden;
-  padding: 18px;
+  padding: 14px;
   position: relative;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact::before,
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact::after {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact::before,
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact::after {
   content: "";
   pointer-events: none;
   position: absolute;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact::before {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact::before {
   background: radial-gradient(circle, var(--compact-time-glow), transparent 68%);
   height: 220px;
   right: -70px;
@@ -537,7 +541,7 @@
   z-index: -1;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact::after {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact::after {
   animation: glass-sweep 5.2s ease-in-out infinite;
   background: linear-gradient(105deg, transparent 0%, rgba(255, 255, 255, 0.05) 38%, rgba(255, 255, 255, 0.75) 50%, rgba(255, 255, 255, 0.05) 62%, transparent 100%);
   height: 180%;
@@ -548,34 +552,34 @@
   z-index: 1;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-teacher-header {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-teacher-header {
   align-items: flex-start;
   border-bottom: 0;
   gap: 8px;
-  margin: 0 0 12px;
+  margin: 0 0 9px;
   padding: 0;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-eyebrow {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-eyebrow {
   color: #2b79b7;
   font-size: 0.62rem;
   margin-bottom: 4px;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-teacher-header h2 {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-teacher-header h2 {
   color: var(--ss-blue-dark);
   font-size: 0.9rem;
   line-height: 1.2;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-teacher-header p {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-teacher-header p {
   color: #60738b;
   font-size: 0.68rem;
   line-height: 1.25;
   margin-top: 4px;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-status-mark {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-status-mark {
   background: rgba(43, 121, 183, 0.1);
   border: 1px solid rgba(43, 121, 183, 0.2);
   border-radius: 999px;
@@ -587,20 +591,20 @@
   white-space: nowrap;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-status-mark svg {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-status-mark svg {
   height: 14px;
   width: 14px;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-teacher-grid {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-teacher-grid {
   display: block;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-schedule-block {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-schedule-block {
   display: none;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-current-block {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-current-block {
   background: transparent;
   border: 0;
   display: block;
@@ -608,47 +612,48 @@
   padding: 0;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-current-block > span {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-current-block > span {
   color: #60738b;
   font-size: 0.68rem;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-current-block strong {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-current-block strong {
   color: var(--compact-time-accent);
-  font-size: 1.55rem;
+  font-size: 1.42rem;
   letter-spacing: -0.05em;
   line-height: 1;
   margin: 4px 0 3px;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-current-block small {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-current-block small {
   color: #60738b;
   font-size: 0.68rem;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-teacher-actions {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-teacher-actions {
   display: block;
-  margin-top: 10px;
+  margin-top: auto;
+  padding-top: 8px;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-primary-action {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-primary-action {
   border-radius: 11px;
   font-size: 0.78rem;
-  min-height: 38px;
+  min-height: 34px;
   padding: 8px 10px;
   width: 100%;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-secondary-action,
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-reminder,
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-correction-form,
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-privacy-notice {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-secondary-action,
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-reminder,
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-correction-form,
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-privacy-notice {
   display: none;
 }
 
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-feedback,
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-network-note,
-.admin-dashboard-page > .staff-time-teacher-panel.is-admin-compact .staff-time-setup-note {
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-feedback,
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-network-note,
+.admin-dashboard-page .staff-time-teacher-panel.is-admin-compact .staff-time-setup-note {
   font-size: 0.68rem;
   margin-top: 8px;
   padding: 7px 8px;

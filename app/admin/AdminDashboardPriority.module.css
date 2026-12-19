@@ -1,8 +1,9 @@
 .grid {
   display: grid;
-  gap: 14px;
+  gap: 12px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-bottom: 24px;
+  margin-bottom: 22px;
+  align-items: stretch;
 }
 
 .card {
@@ -11,26 +12,25 @@
   --priority-tint: rgba(47, 125, 184, 0.12);
   --priority-border: rgba(47, 125, 184, 0.2);
   --priority-focus: rgba(47, 125, 184, 0.35);
-  align-items: center;
   -webkit-backdrop-filter: blur(18px) saturate(135%);
   backdrop-filter: blur(18px) saturate(135%);
   background:
     radial-gradient(circle at 12% 0%, rgba(255, 255, 255, 0.9), transparent 46%),
     linear-gradient(135deg, rgba(255, 255, 255, 0.84), rgba(231, 243, 252, 0.66));
   border: 1px solid rgba(255, 255, 255, 0.88);
-  border-radius: 20px;
+  border-radius: 18px;
   box-shadow:
-    0 16px 32px rgba(31, 60, 136, 0.1),
+    0 13px 28px rgba(31, 60, 136, 0.09),
     inset 0 1px 0 rgba(255, 255, 255, 0.92),
     inset 0 -1px 0 rgba(47, 125, 184, 0.1);
   color: var(--ss-blue-dark);
-  display: grid;
-  gap: 12px;
-  grid-template-columns: auto minmax(0, 1fr) auto;
+  display: flex;
+  flex-direction: column;
   isolation: isolate;
-  min-height: 168px;
+  min-height: 142px;
+  min-width: 0;
   overflow: hidden;
-  padding: 18px;
+  padding: 14px;
   position: relative;
   text-decoration: none;
   transition: box-shadow 0.25s ease, transform 0.25s ease;
@@ -45,10 +45,10 @@
 
 .card::before {
   background: radial-gradient(circle, var(--priority-glow), transparent 68%);
-  height: 220px;
-  right: -70px;
-  top: -110px;
-  width: 220px;
+  height: 190px;
+  right: -62px;
+  top: -98px;
+  width: 190px;
   z-index: -1;
 }
 
@@ -66,15 +66,38 @@
 .card:hover,
 .card:focus-visible {
   box-shadow:
-    0 20px 38px rgba(31, 60, 136, 0.16),
+    0 18px 34px rgba(31, 60, 136, 0.14),
     inset 0 1px 0 rgba(255, 255, 255, 0.96),
     inset 0 -1px 0 var(--priority-border);
-  transform: translateY(-3px);
+  transform: translateY(-2px);
 }
 
 .card:focus-visible {
   outline: 3px solid var(--priority-focus);
   outline-offset: 3px;
+}
+
+.cardHeader {
+  align-items: flex-start;
+  display: flex;
+  gap: 8px;
+  justify-content: space-between;
+  min-width: 0;
+  position: relative;
+  z-index: 2;
+}
+
+.cardTitleRow {
+  align-items: center;
+  display: flex;
+  gap: 9px;
+  min-width: 0;
+}
+
+.cardArrow {
+  color: var(--priority-accent);
+  flex: 0 0 auto;
+  margin-top: 2px;
 }
 
 .cardAttendance {
@@ -97,47 +120,41 @@
   align-items: center;
   background: var(--priority-tint);
   border: 1px solid var(--priority-border);
-  border-radius: 14px;
+  border-radius: 11px;
   color: var(--priority-accent);
   display: inline-flex;
-  height: 46px;
+  flex: 0 0 auto;
+  height: 38px;
   justify-content: center;
-  width: 46px;
-}
-
-.copy {
-  display: grid;
-  gap: 3px;
-  min-width: 0;
-  position: relative;
-  z-index: 2;
+  width: 38px;
 }
 
 .label {
   color: var(--ss-blue-dark);
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 850;
-  letter-spacing: 0.02em;
-  line-height: 1.25;
+  line-height: 1.22;
+  overflow-wrap: anywhere;
 }
 
 .count {
   animation: count-pulse 4.8s ease-in-out infinite;
   color: var(--priority-accent);
-  font-size: clamp(2.25rem, 3.8vw, 3.25rem);
+  font-size: clamp(2.2rem, 3.2vw, 2.85rem);
   font-weight: 900;
   letter-spacing: -0.07em;
-  line-height: 0.95;
+  line-height: 0.9;
+  margin-top: 11px;
+  position: relative;
+  z-index: 2;
 }
 
 .meta {
   color: #60738b;
-  font-size: 0.74rem;
+  font-size: 0.68rem;
   line-height: 1.25;
-}
-
-.card > svg {
-  color: var(--priority-accent);
+  margin-top: auto;
+  padding-top: 8px;
   position: relative;
   z-index: 2;
 }
@@ -153,23 +170,8 @@
   90% { transform: scale(1); }
 }
 
-@media (max-width: 920px) {
+@media (max-width: 1100px) {
   .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-
-  .card {
-    gap: 9px;
-    min-height: 150px;
-    padding: 14px;
-  }
-
-  .icon {
-    border-radius: 12px;
-    height: 40px;
-    width: 40px;
-  }
-
-  .label { font-size: 0.72rem; }
-  .meta { font-size: 0.68rem; }
 }
 
 @media (max-width: 700px) {
