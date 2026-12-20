@@ -30,15 +30,15 @@ function madridParts(date = new Date()) {
 }
 
 /**
- * Vercel cron runs in UTC. The two Friday UTC runs in vercel.json cover both
- * Madrid daylight-saving offsets; this guard lets only the 19:00 Madrid run
- * send messages and tolerates a short cron delivery delay.
+ * Vercel Hobby cron jobs run once per day and may start at any point during
+ * the scheduled hour. The Friday job is scheduled for 18:00 UTC, which is
+ * 19:00 in Madrid during winter time. Accept the whole Madrid 19:00 hour so
+ * Vercel's timing jitter cannot cause the run to be skipped.
  */
 export function isCambridgeHomeworkReminderWindow(date = new Date()) {
   const parts = madridParts(date);
   const hour = Number(parts.hour);
-  const minute = Number(parts.minute);
-  return parts.weekday === "Fri" && hour === 19 && Number.isFinite(minute) && minute < 30;
+  return parts.weekday === "Fri" && hour === 19;
 }
 
 function formatDate(value: string) {
