@@ -323,6 +323,7 @@ export async function getAllFollowUpsForAdmin() {
   const { data: followUps, error } = await supabase
     .from("follow_up_documents")
     .select("*")
+    .eq("admin_seen", false)
     .order("admin_seen", { ascending: true })
     .order("updated_at", { ascending: false });
 
@@ -418,6 +419,62 @@ export async function addAdminFollowUpAction(id: string, details: string) {
   }
 
   return payload?.entry || null;
+}
+
+type AdminFollowUpEntryPayload = {
+  event_title?: string;
+  event_type?: string;
+  event_at?: string | null;
+  details: string;
+  action_plan?: string;
+  meeting_parent_names?: string;
+  meeting_teacher_id?: string | null;
+};
+
+async function addAdminFollowUpEntry(
+  id: string,
+  kind: "event" | "past_parent_meeting",
+  entry: AdminFollowUpEntryPayload
+) {
+  const {
+    data: { session },
+  } = await supabase.auth.getSession();
+
+  if (!session?.access_token) {
+    throw new Error("Admin entry save failed: authentication is required.");
+  }
+
+  const response = await fetch(
+    `/api/admin/follow-ups/${encodeURIComponent(id)}/actions`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session.access_token}`,
+      },
+      body: JSON.stringify({ kind, ...entry }),
+    }
+  );
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    throw new Error(payload?.error || "Unable to save the follow-up entry.");
+  }
+
+  return payload?.entry || null;
+}
+
+export async function addAdminFollowUpEvent(
+  id: string,
+  entry: AdminFollowUpEntryPayload
+) {
+  return addAdminFollowUpEntry(id, "event", entry);
+}
+
+export async function recordPastParentMeeting(
+  id: string,
+  entry: AdminFollowUpEntryPayload
+) {
+  return addAdminFollowUpEntry(id, "past_parent_meeting", entry);
 }
 
 export async function markFollowUpActionRead(id: string) {

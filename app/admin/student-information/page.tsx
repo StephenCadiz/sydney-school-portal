@@ -22,6 +22,13 @@ import {
 } from "../../../lib/studentInformation";
 import { compareClassesByGlobalOrder } from "../../../lib/classOrdering";
 import { formatClockRange } from "../../../lib/timeDisplay";
+import { getTeachers } from "../../../lib/adminTeachers";
+import {
+  addAdminFollowUpAction,
+  addAdminFollowUpEvent,
+  recordPastParentMeeting,
+  updateFollowUpDocumentForAdmin,
+} from "../../../lib/followUps";
 
 const tabs = ["Student Search", "Class Search", "Level Analysis"];
 
@@ -43,6 +50,26 @@ const inputStyle = {
   fontSize: "15px",
   boxSizing: "border-box" as const,
 };
+
+const primaryButtonStyle = {
+  background: "var(--ss-blue)",
+  color: "#ffffff",
+  border: "none",
+  borderRadius: "8px",
+  padding: "10px 14px",
+  cursor: "pointer",
+  fontWeight: 700,
+} as const;
+
+const secondaryButtonStyle = {
+  background: "#ffffff",
+  color: "var(--ss-blue-dark)",
+  border: "1px solid var(--ss-border)",
+  borderRadius: "8px",
+  padding: "10px 14px",
+  cursor: "pointer",
+  fontWeight: 700,
+} as const;
 
 function getBadgeStyle(type: string) {
   const isCambridge = type === "cambridge";
@@ -1445,97 +1472,425 @@ function LevelAnalysisTab({
   );
 }
 
-function FollowUpsSection({ followUps }: { followUps: any[] }) {
+const followUpCategories = [
+  "Academic",
+  "Behaviour",
+  "Homework",
+  "Attendance",
+  "Parent Meeting",
+  "Other",
+];
+const followUpStatuses = ["Open", "In Progress", "Resolved"];
+const eventTypes = [
+  "General",
+  "Academic",
+  "Attendance",
+  "Behaviour",
+  "Parent contact",
+  "Other",
+];
+
+function localDateTimeValue(value: string | null | undefined) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const pad = (part: number) => String(part).padStart(2, "0");
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(
+    date.getDate()
+  )}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+function isoDateTimeValue(value: string) {
+  if (!value) return null;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime()) ? null : date.toISOString();
+}
+
+function FollowUpsSection({
+  followUps,
+  onRefresh,
+}: {
+  followUps: any[];
+  onRefresh?: () => Promise<void> | void;
+}) {
+  const [editorMode, setEditorMode] = useState<"edit" | "future" | "event" | "past" | "action" | "">("");
+  const [activeDocumentId, setActiveDocumentId] = useState("");
+  const [saving, setSaving] = useState(false);
+  const [message, setMessage] = useState("");
+  const [error, setError] = useState("");
+  const [teachers, setTeachers] = useState<any[]>([]);
+  const [teachersLoading, setTeachersLoading] = useState(false);
+  const [form, setForm] = useState({
+    category: "Academic",
+    status: "Open",
+    parent_meeting_scheduled_at: "",
+    parent_meeting_parent_informed: false,
+    parent_meeting_accepted: false,
+    parent_meeting_summary: "",
+    event_title: "",
+    event_type: "General",
+    event_at: "",
+    details: "",
+    action_plan: "",
+    meeting_parent_names: "",
+    meeting_teacher_id: "",
+  });
+
+  const activeDocument = followUps.find((item) => item.id === activeDocumentId);
+
+  function updateForm(field: string, value: string | boolean) {
+    setForm((current) => ({ ...current, [field]: value }));
+  }
+
+  async function ensureTeachers() {
+    if (teachers.length > 0 || teachersLoading) return;
+    setTeachersLoading(true);
+    try {
+      setTeachers(await getTeachers());
+    } catch (loadError) {
+      console.error("Unable to load teachers:", loadError);
+      setError("Unable to load the teacher list.");
+    } finally {
+      setTeachersLoading(false);
+    }
+  }
+
+  function openDocumentEditor(document: any, mode: "edit" | "future") {
+    setActiveDocumentId(document.id);
+    setEditorMode(mode);
+    setMessage("");
+    setError("");
+    setForm((current) => ({
+      ...current,
+      category: document.category || "Academic",
+      status: document.status || "Open",
+      parent_meeting_scheduled_at: localDateTimeValue(
+        document.parent_meeting_scheduled_at
+      ),
+      parent_meeting_parent_informed: Boolean(
+        document.parent_meeting_parent_informed
+      ),
+      parent_meeting_accepted: Boolean(document.parent_meeting_accepted),
+      parent_meeting_summary: document.parent_meeting_summary || "",
+    }));
+    if (mode === "future") void ensureTeachers();
+  }
+
+  function openEventEditor(document: any) {
+    setActiveDocumentId(document.id);
+    setEditorMode("event");
+    setMessage("");
+    setError("");
+    setForm((current) => ({
+      ...current,
+      event_title: "",
+      event_type: "General",
+      event_at: localDateTimeValue(new Date().toISOString()),
+      details: "",
+      action_plan: "",
+    }));
+  }
+
+  function openActionEditor(document: any) {
+    setActiveDocumentId(document.id);
+    setEditorMode("action");
+    setMessage("");
+    setError("");
+    setForm((current) => ({
+      ...current,
+      details: "",
+      action_plan: "",
+    }));
+  }
+
+  function openPastMeetingEditor(document: any) {
+    setActiveDocumentId(document.id);
+    setEditorMode("past");
+    setMessage("");
+    setError("");
+    setForm((current) => ({
+      ...current,
+      event_at: "",
+      details: "",
+      meeting_parent_names: "",
+      meeting_teacher_id: document.teacher_id || "",
+    }));
+    void ensureTeachers();
+  }
+
+  function closeEditor() {
+    setEditorMode("");
+    setActiveDocumentId("");
+    setMessage("");
+    setError("");
+  }
+
+  async function saveDocument(event: React.FormEvent) {
+    event.preventDefault();
+    if (!activeDocument) return;
+    setSaving(true);
+    setMessage("");
+    setError("");
+
+    try {
+      if (editorMode === "event") {
+        if (!form.event_title.trim() || !form.event_type || !form.event_at || !form.details.trim()) {
+          throw new Error("Event title, type, date and details are required.");
+        }
+        await addAdminFollowUpEvent(activeDocument.id, {
+          event_title: form.event_title.trim(),
+          event_type: form.event_type,
+          event_at: isoDateTimeValue(form.event_at),
+          details: form.details.trim(),
+          action_plan: form.action_plan.trim(),
+        });
+        setMessage("Event added to the follow-up timeline.");
+      } else if (editorMode === "action") {
+        if (!form.details.trim()) {
+          throw new Error("Enter the action taken before saving.");
+        }
+        await addAdminFollowUpAction(activeDocument.id, form.details.trim());
+        setMessage("Action taken added to the follow-up timeline.");
+      } else if (editorMode === "past") {
+        if (!form.event_at || !form.meeting_parent_names.trim() || !form.details.trim()) {
+          throw new Error("Meeting date, attending parent(s) and summary are required.");
+        }
+        await recordPastParentMeeting(activeDocument.id, {
+          event_at: isoDateTimeValue(form.event_at),
+          details: form.details.trim(),
+          meeting_parent_names: form.meeting_parent_names.trim(),
+          meeting_teacher_id: form.meeting_teacher_id || null,
+        });
+        setMessage("Past parent meeting recorded.");
+      } else {
+        if (form.parent_meeting_accepted && !form.parent_meeting_scheduled_at) {
+          throw new Error("Choose a date and time before accepting the parent meeting.");
+        }
+        await updateFollowUpDocumentForAdmin(activeDocument.id, {
+          category: form.category,
+          status: form.status,
+          admin_seen: Boolean(activeDocument.admin_seen),
+          parent_meeting_scheduled_at: isoDateTimeValue(
+            form.parent_meeting_scheduled_at
+          ),
+          parent_meeting_parent_informed: form.parent_meeting_parent_informed,
+          parent_meeting_accepted: form.parent_meeting_accepted,
+          parent_meeting_summary: form.parent_meeting_summary,
+          parent_meeting_teacher_acknowledged_at:
+            editorMode === "future" ? null : activeDocument.parent_meeting_teacher_acknowledged_at,
+        });
+        setMessage(
+          editorMode === "future"
+            ? "Future parent meeting saved and the assigned teacher notified."
+            : "Follow-up document updated."
+        );
+      }
+
+      closeEditor();
+      await onRefresh?.();
+    } catch (saveError: any) {
+      console.error("Unable to save follow-up change:", saveError);
+      setError(saveError?.message || "Unable to save the follow-up change.");
+    } finally {
+      setSaving(false);
+    }
+  }
+
+  function renderEditor() {
+    if (!editorMode || !activeDocument) return null;
+
+    const heading =
+      editorMode === "edit"
+        ? "Edit follow-up"
+        : editorMode === "future"
+          ? "Schedule future parent meeting"
+          : editorMode === "event"
+            ? "Add event"
+              : editorMode === "action"
+                ? "Add action taken"
+                : "Record past parent meeting";
+
+    return (
+      <form
+        onSubmit={saveDocument}
+        style={{
+          marginBottom: "16px",
+          padding: "16px",
+          borderRadius: "12px",
+          border: "1px solid #cfe0f5",
+          background: "linear-gradient(135deg, #f7fbff, #eef6ff)",
+        }}
+      >
+        <h3 style={{ margin: "0 0 14px", color: "var(--ss-blue-dark)" }}>{heading}</h3>
+
+        {editorMode === "edit" && (
+          <div style={{ display: "grid", gap: "12px", marginBottom: "14px" }}>
+            <label style={{ fontWeight: 700, color: "#334155" }}>
+              Reason
+              <select value={form.category} onChange={(event) => updateForm("category", event.target.value)} style={inputStyle}>
+                {followUpCategories.map((category) => <option key={category}>{category}</option>)}
+              </select>
+            </label>
+            <label style={{ fontWeight: 700, color: "#334155" }}>
+              Status
+              <select value={form.status} onChange={(event) => updateForm("status", event.target.value)} style={inputStyle}>
+                {followUpStatuses.map((status) => <option key={status}>{status}</option>)}
+              </select>
+            </label>
+          </div>
+        )}
+
+        {(editorMode === "edit" || editorMode === "future") && (
+          <div style={{ display: "grid", gap: "12px" }}>
+            <label style={{ fontWeight: 700, color: "#334155" }}>
+              Meeting date and time
+              <input type="datetime-local" value={form.parent_meeting_scheduled_at} onChange={(event) => updateForm("parent_meeting_scheduled_at", event.target.value)} style={inputStyle} />
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 600, color: "#334155" }}>
+              <input type="checkbox" checked={form.parent_meeting_parent_informed} onChange={(event) => updateForm("parent_meeting_parent_informed", event.target.checked)} />
+              Parent informed
+            </label>
+            <label style={{ display: "flex", alignItems: "center", gap: "8px", fontWeight: 600, color: "#334155" }}>
+              <input type="checkbox" checked={form.parent_meeting_accepted} onChange={(event) => updateForm("parent_meeting_accepted", event.target.checked)} />
+              Accepted
+            </label>
+            {form.parent_meeting_accepted && (
+              <label style={{ fontWeight: 700, color: "#334155" }}>
+                Meeting summary
+                <textarea rows={4} value={form.parent_meeting_summary} onChange={(event) => updateForm("parent_meeting_summary", event.target.value)} style={{ ...inputStyle, resize: "vertical" }} placeholder="Add the important points after the meeting..." />
+              </label>
+            )}
+          </div>
+        )}
+
+        {editorMode === "event" && (
+          <div style={{ display: "grid", gap: "12px" }}>
+            <label style={{ fontWeight: 700, color: "#334155" }}>
+              Event title
+              <input value={form.event_title} onChange={(event) => updateForm("event_title", event.target.value)} style={inputStyle} placeholder="e.g. Parent phone call" />
+            </label>
+            <label style={{ fontWeight: 700, color: "#334155" }}>
+              Event type
+              <select value={form.event_type} onChange={(event) => updateForm("event_type", event.target.value)} style={inputStyle}>
+                {eventTypes.map((type) => <option key={type}>{type}</option>)}
+              </select>
+            </label>
+            <label style={{ fontWeight: 700, color: "#334155" }}>
+              Date and time
+              <input type="datetime-local" value={form.event_at} onChange={(event) => updateForm("event_at", event.target.value)} style={inputStyle} />
+            </label>
+            <label style={{ fontWeight: 700, color: "#334155" }}>
+              Details
+              <textarea rows={4} value={form.details} onChange={(event) => updateForm("details", event.target.value)} style={{ ...inputStyle, resize: "vertical" }} />
+            </label>
+            <label style={{ fontWeight: 700, color: "#334155" }}>
+              Action plan / notes
+              <textarea rows={3} value={form.action_plan} onChange={(event) => updateForm("action_plan", event.target.value)} style={{ ...inputStyle, resize: "vertical" }} />
+            </label>
+          </div>
+        )}
+
+        {editorMode === "action" && (
+          <label style={{ fontWeight: 700, color: "#334155" }}>
+            Action taken
+            <textarea rows={5} value={form.details} onChange={(event) => updateForm("details", event.target.value)} style={{ ...inputStyle, resize: "vertical" }} placeholder="Write the action taken..." />
+          </label>
+        )}
+
+        {editorMode === "past" && (
+          <div style={{ display: "grid", gap: "12px" }}>
+            <label style={{ fontWeight: 700, color: "#334155" }}>
+              Meeting date and time
+              <input type="datetime-local" value={form.event_at} onChange={(event) => updateForm("event_at", event.target.value)} style={inputStyle} />
+            </label>
+            <label style={{ fontWeight: 700, color: "#334155" }}>
+              Attending parent(s)
+              <input value={form.meeting_parent_names} onChange={(event) => updateForm("meeting_parent_names", event.target.value)} style={inputStyle} placeholder="Names of the parent(s) or guardian(s)" />
+            </label>
+            <label style={{ fontWeight: 700, color: "#334155" }}>
+              Teacher
+              <select value={form.meeting_teacher_id} onChange={(event) => updateForm("meeting_teacher_id", event.target.value)} style={inputStyle} disabled={teachersLoading}>
+                <option value="">Select teacher</option>
+                {teachers.map((teacher) => <option key={teacher.id} value={teacher.id}>{`${teacher.first_name || ""} ${teacher.last_name || ""}`.trim()}</option>)}
+              </select>
+            </label>
+            <label style={{ fontWeight: 700, color: "#334155" }}>
+              Meeting summary
+              <textarea rows={5} value={form.details} onChange={(event) => updateForm("details", event.target.value)} style={{ ...inputStyle, resize: "vertical" }} placeholder="Record the important points from the meeting..." />
+            </label>
+          </div>
+        )}
+
+        {(message || error) && (
+          <p style={{ color: error ? "#b00020" : "#236b3b", whiteSpace: "pre-wrap", margin: "12px 0 0", fontWeight: 600 }}>
+            {error || message}
+          </p>
+        )}
+        <div style={{ display: "flex", gap: "10px", marginTop: "14px" }}>
+          <button type="submit" disabled={saving} style={{ ...primaryButtonStyle, padding: "10px 14px" }}>
+            {saving ? "Saving…" : "Save"}
+          </button>
+          <button type="button" onClick={closeEditor} style={{ ...secondaryButtonStyle, padding: "10px 14px" }}>Cancel</button>
+        </div>
+      </form>
+    );
+  }
+
   return (
     <section style={cardStyle}>
       <SectionTitle>Follow-Up Documents</SectionTitle>
+      {message && !editorMode && <p style={{ color: "#236b3b", fontWeight: 700 }}>{message}</p>}
+      {error && !editorMode && <p style={{ color: "#b00020", fontWeight: 700 }}>{error}</p>}
+      {renderEditor()}
 
       {followUps.length === 0 ? (
-        <p style={{ color: "#667085", margin: 0 }}>
-          No follow-up documents for this student.
-        </p>
+        <p style={{ color: "#667085", margin: 0 }}>No follow-up documents for this student.</p>
       ) : (
         <div style={{ display: "grid", gap: "14px" }}>
-          <p style={{ color: "#236b3b", margin: 0, fontWeight: 700 }}>
-            Follow-Up documents found
-          </p>
-
+          <p style={{ color: "#236b3b", margin: 0, fontWeight: 700 }}>Follow-up history</p>
           {followUps.map((document) => (
-            <article
-              key={document.id}
-              style={{
-                border: "1px solid var(--ss-border)",
-                borderRadius: "12px",
-                padding: "16px",
-                background: "#f8fafd",
-              }}
-            >
-              <div
-                style={{
-                  display: "flex",
-                  justifyContent: "space-between",
-                  gap: "12px",
-                  flexWrap: "wrap",
-                  marginBottom: "12px",
-                }}
-              >
+            <article key={document.id} style={{ border: "1px solid var(--ss-border)", borderRadius: "12px", padding: "16px", background: "#f8fafd" }}>
+              <div style={{ display: "flex", justifyContent: "space-between", gap: "12px", flexWrap: "wrap", marginBottom: "12px" }}>
                 <div>
-                  <strong style={{ color: "var(--ss-blue-dark)" }}>
-                    {document.category || "Other"}
-                  </strong>
-                  <p style={{ color: "#667085", margin: "4px 0 0" }}>
-                    Status: {document.status || "Open"} · Teacher:{" "}
-                    {document.teacher_name || "Unknown teacher"}
-                  </p>
+                  <strong style={{ color: "var(--ss-blue-dark)" }}>{document.category || "Other"}</strong>
+                  <p style={{ color: "#667085", margin: "4px 0 0" }}>Status: {document.status || "Open"} · Teacher: {document.teacher_name || "Unknown teacher"}</p>
+                  {document.admin_seen && <span style={{ ...getBadgeStyle("young_learner"), marginTop: "8px" }}>Reviewed</span>}
                 </div>
-                {document.recommend_friday_tutorial && (
-                  <span style={getBadgeStyle("young_learner")}>
-                    Friday Tutorial Recommended
-                  </span>
-                )}
+                <div style={{ display: "flex", gap: "8px", flexWrap: "wrap", justifyContent: "flex-end" }}>
+                  <button type="button" onClick={() => openActionEditor(document)} style={{ ...secondaryButtonStyle, padding: "8px 10px" }}>Add action</button>
+                  <button type="button" onClick={() => openEventEditor(document)} style={{ ...secondaryButtonStyle, padding: "8px 10px" }}>Add event</button>
+                  <button type="button" onClick={() => { openDocumentEditor(document, "future"); }} style={{ ...secondaryButtonStyle, padding: "8px 10px" }}>Future parent meeting</button>
+                  <button type="button" onClick={() => openPastMeetingEditor(document)} style={{ ...secondaryButtonStyle, padding: "8px 10px" }}>Past parent meeting</button>
+                  <button type="button" onClick={() => openDocumentEditor(document, "edit")} style={{ ...primaryButtonStyle, padding: "8px 10px" }}>Edit</button>
+                </div>
               </div>
 
+              {document.recommend_friday_tutorial && <span style={getBadgeStyle("young_learner")}>Friday Tutorial Recommended</span>}
+              {document.parent_meeting_scheduled_at && (
+                <div style={{ background: document.parent_meeting_accepted ? "#edf7f1" : "#ffffff", border: "1px solid #cfe0f5", borderRadius: "10px", padding: "10px 12px", marginTop: "12px", color: "#334155" }}>
+                  <strong style={{ color: "var(--ss-blue-dark)" }}>Future parent meeting</strong>
+                  <div style={{ marginTop: "4px" }}>{new Date(document.parent_meeting_scheduled_at).toLocaleString("en-GB", { dateStyle: "full", timeStyle: "short" })} · {document.parent_meeting_accepted ? "Accepted" : "Pending"}</div>
+                  <div style={{ marginTop: "4px", fontSize: "13px" }}>Parent informed: {document.parent_meeting_parent_informed ? "Yes" : "No"}</div>
+                  {document.parent_meeting_summary && <p style={{ margin: "8px 0 0" }}><strong>Summary:</strong> {document.parent_meeting_summary}</p>}
+                </div>
+              )}
+
               {document.entries.length === 0 ? (
-                <p style={{ color: "#667085", margin: 0 }}>
-                  No dated entries yet.
-                </p>
+                <p style={{ color: "#667085", margin: "12px 0 0" }}>No dated entries yet.</p>
               ) : (
-                <div style={{ display: "grid", gap: "10px" }}>
+                <div style={{ display: "grid", gap: "10px", marginTop: "12px" }}>
                   {document.entries.map((entry: any, index: number) => (
-                    <div
-                      key={`${document.id}-${index}`}
-                      style={{
-                        background: "#ffffff",
-                        border: "1px solid #e6eaf2",
-                        borderRadius: "10px",
-                        padding: "12px",
-                      }}
-                    >
-                      <p
-                        style={{
-                          color: "#667085",
-                          fontSize: "13px",
-                          margin: "0 0 8px",
-                          fontWeight: 700,
-                        }}
-                      >
-                        {formatDate(entry.entry_date)} · {entry.teacher_name}
+                    <div key={entry.id || `${document.id}-${index}`} style={{ background: "#ffffff", border: "1px solid #e6eaf2", borderRadius: "10px", padding: "12px" }}>
+                      <p style={{ color: "#667085", fontSize: "13px", margin: "0 0 8px", fontWeight: 700 }}>
+                        {formatDate(entry.event_at || entry.entry_date)} · {entry.teacher_name || "Admin"}
+                        {entry.entry_type === "event" && entry.event_title ? ` · ${entry.event_title}` : ""}
+                        {entry.entry_type === "past_parent_meeting" ? " · Past parent meeting" : ""}
                       </p>
-                      {entry.details && (
-                        <p style={{ margin: "0 0 6px", color: "#111827" }}>
-                          <strong>Details:</strong> {entry.details}
-                        </p>
-                      )}
-                      {entry.action_plan && (
-                        <p style={{ margin: "0 0 6px", color: "#111827" }}>
-                          <strong>Action plan:</strong> {entry.action_plan}
-                        </p>
-                      )}
-                      {entry.comment && (
-                        <p style={{ margin: 0, color: "#111827" }}>
-                          <strong>Comment:</strong> {entry.comment}
-                        </p>
-                      )}
+                      {entry.event_type && entry.entry_type === "event" && <p style={{ margin: "0 0 6px", color: "#111827" }}><strong>Type:</strong> {entry.event_type}</p>}
+                      {entry.meeting_parent_names && <p style={{ margin: "0 0 6px", color: "#111827" }}><strong>Attending parent(s):</strong> {entry.meeting_parent_names}</p>}
+                      {entry.details && <p style={{ margin: "0 0 6px", color: "#111827", whiteSpace: "pre-wrap" }}><strong>{entry.entry_type === "past_parent_meeting" ? "Summary" : "Details"}:</strong> {entry.details}</p>}
+                      {entry.action_plan && <p style={{ margin: "0 0 6px", color: "#111827", whiteSpace: "pre-wrap" }}><strong>Action plan:</strong> {entry.action_plan}</p>}
+                      {entry.comment && !entry.meeting_parent_names && <p style={{ margin: 0, color: "#111827" }}><strong>Comment:</strong> {entry.comment}</p>}
                     </div>
                   ))}
                 </div>
@@ -1800,7 +2155,10 @@ function StudentDetailModal({
             <YoungLearnerResults student={student} />
           )}
           {!loading && student && activeSection === "follow-up" && (
-            <FollowUpsSection followUps={student.follow_ups || []} />
+            <FollowUpsSection
+              followUps={student.follow_ups || []}
+              onRefresh={onRefresh}
+            />
           )}
         </div>
       </section>

@@ -776,6 +776,14 @@ export async function getFollowUpsForStudent(
             details: entry.details || "",
             action_plan: entry.action_plan || "",
             comment: entry.comment || "",
+            id: entry.id,
+            author_role: entry.author_role || "teacher",
+            entry_type: entry.entry_type || "note",
+            event_title: entry.event_title || "",
+            event_type: entry.event_type || "",
+            event_at: entry.event_at || null,
+            meeting_parent_names: entry.meeting_parent_names || "",
+            meeting_teacher_id: entry.meeting_teacher_id || null,
           };
         }),
       ];
@@ -801,10 +809,19 @@ export async function getFollowUpsForStudent(
       id: document.id,
       category: document.category || "Other",
       status: document.status || "Open",
+      teacher_id: document.teacher_id || null,
       teacher_name: getTeacherName(teacher),
       class_label: getClassLabel(classRow, level, classroom),
       recommend_friday_tutorial: Boolean(document.recommend_friday_tutorial),
       admin_seen: Boolean(document.admin_seen),
+      parent_meeting_scheduled_at: document.parent_meeting_scheduled_at || null,
+      parent_meeting_parent_informed: Boolean(
+        document.parent_meeting_parent_informed
+      ),
+      parent_meeting_accepted: Boolean(document.parent_meeting_accepted),
+      parent_meeting_summary: document.parent_meeting_summary || "",
+      parent_meeting_teacher_acknowledged_at:
+        document.parent_meeting_teacher_acknowledged_at || null,
       entries: entriesMap.get(document.id) || [],
     };
   });
